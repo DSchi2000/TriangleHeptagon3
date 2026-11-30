@@ -81,8 +81,8 @@ EvenPos=Position[RootRatioMat,1];
 (*LinearizedEvenPos=Map[GetLinPos[#[[1]],#[[2]],95]&,EvenPos]*)
 OddPos=Complement[Position[DeFoldMat,1],EvenPos];
 
-PrevReco=ReadList[CurrentDir<>"OddLetterReco1AB.txt"];
-OddPos=PrevReco[[DeleteDuplicates[Position[PrevReco,$Failed][[All,1]]]]][[All,1]]
+(*PrevReco=ReadList[CurrentDir<>"OddLetterReco1AB.txt"];
+OddPos=PrevReco[[DeleteDuplicates[Position[PrevReco,$Failed][[All,1]]]]][[All,1]]*)
 
 
 (* ::Section:: *)
@@ -162,8 +162,10 @@ Return[SymFactor];
 
 
 Get[ToString[StringJoin[HomeDir,"/files/ExtraRecoModules.m"]]];
-pos1=59;
-pos2=2;
+pos1=84;
+pos2=64;
+
+
 sqrt1=rootVector[[pos1]]
 sqrt2=rootVector[[pos2]]
 pos=GetLinPos[pos1,pos2,95];
@@ -176,12 +178,12 @@ NewIntDt=Factor[Expand[Integrands . bvec[[All,2]],Modulus->$P],Modulus->$P]
 NewIntDt=NewIntDt*(root[sqrt2]/root[sqrt1])/.root[1]->1/.SliceTpoint/.root[x_]:>root[Factor[x,Modulus->$P]]
 
 
-(* ::Section::Closed:: *)
+(* ::Section:: *)
 (*Integrate*)
 
 
-(*Get["/home/dschiebe/Documents/packages/trager/Trager.wl"]*)
-Get["/home/daniel/Documents/packages/trager/Trager.wl"]
+Get["/home/dschiebe/Documents/packages/trager/Trager.wl"]
+(*Get["/home/daniel/Documents/packages/trager/Trager.wl"]*)
 roots=DeleteDuplicates[Cases[NewIntDt,_root,Infinity]]
 rootrepls=Thread[Rule[roots,Map[rt[#]&,Range[Length[roots]]]]]
 qring=Expand[Table[rt[i]^2-(roots[[i]]/.root[x_]:>x),{i,Range[Length[roots]]}],Modulus->$P]
@@ -192,16 +194,60 @@ Dlog=TragerLogSubtractionNumeric[NewIntDt/.rootrepls,t,rtvars,qring,Modulus->$P]
 Dlog=Dlog/.invrootrepls;
 
 
-LogArg=Dlog/.Log[x_]:>x;
+Dlog=Dlog/.Log[x_]:>Log[Factor[x/(x-2(x/.{root[y_]:>0})),Modulus->$P]]
+
+
+LogArg=First[Cases[{Dlog},_Log,Infinity]]/.Log[x_]:>x;
 TestN=Collect[Numerator[LogArg],_root,Factor,Modulus->$P]
 TestD=Collect[Denominator[LogArg],_root,Factor,Modulus->$P]
 OddLetterFactored=Factor[Expand[TestN*TestD,Modulus->$P]/.root[x_]^2:>x,Modulus->$P]
 
 
-EvenLetterCandidates=ReadList[HomeDir<>"/Reconstruction-NewPara/EvenLetterCandidates.txt"];
+(* ::Subsection::Closed:: *)
+(*Get Letters*)
+
+
+Get[HomeDir<>"/4DBasis/Parametrization.m"]
+Get[HomeDir<>"/SetUp/RunSimplifyOnGram.wls"]
+EvenLetterCandidates=ReadList[HomeDir<>"/FitLetters/FinishedUsedEvenLetters.txt"];
+PrevReco1=ReadList[HomeDir<>"/Reconstruction-Odd-Letters/OddLetterReco1AB.txt"];
+PrevReco2=ReadList[HomeDir<>"/Reconstruction-Odd-Letters/OddLetterReco2AB.txt"];
+PrevReco3=ReadList[HomeDir<>"/Reconstruction-Odd-Letters/OddLetterReco2AB-PARA.txt"];
+
+PrevReco1=Delete[PrevReco1,DeleteDuplicates[Position[PrevReco1,$Failed][[All,1]]]/.n_Integer:>{n}];
+PrevReco2=Delete[PrevReco2,DeleteDuplicates[Position[PrevReco2,$Failed][[All,1]]]/.n_Integer:>{n}];
+PrevReco3=Delete[PrevReco3,DeleteDuplicates[Position[PrevReco3,$Failed][[All,1]]]/.n_Integer:>{n}];
+
+Simplified2=ParallelMap[SimplifyOnVarietyFactored[Factor[#/.KinematicRulesForward]]&,PrevReco3[[All,2]]]
+Simplified3=ParallelMap[SimplifyOnVarietyFactored[Factor[#/.KinematicRulesForward]]&,PrevReco3[[All,3]]]
+
+BigPos=Flatten[Position[Map[LeafCount[#]&,Simplified2], x_ /; x > 1000]]
+Simplified2Full=ParallelMap[SimplifyOnVarietyFactoredBest[#]&,Simplified2[[BigPos]]];
+Simplified2[[BigPos]]=Simplified2Full;
+PrevReco3[[All,2]]=Simplified2;
+PrevReco3[[All,3]]=Simplified3;
+
+files=FileNames["DLog*.txt", HomeDir<>"/Reconstruction-Odd-Letters/HandRecoLetters"];
+PrevReco4=Map[ReadList[#]&,files];
+
+PrevReco=SortBy[Join[PrevReco1,PrevReco2,PrevReco3,PrevReco4],First]/.root[9 s56^2 (-2 mt2 s12-2 mt2 s34+mt2 s56+s345 s56)^2]:>3 s56 (-2 mt2 s12-2 mt2 s34+mt2 s56+s345 s56);
+
 ELSclice=Factor[EvenLetterCandidates/.SliceTpoint,Modulus->$P];
 ELSclice//Length
 EvenLetterCandidates//Length
+
+
+EvenLetterCandidates=DeleteDuplicates[Join[EvenLetterCandidates,PrevReco[[All,2]],PrevReco[[All,3]]]];
+ELSclice=Factor[EvenLetterCandidates/.SliceTpoint,Modulus->$P];
+ELSclice//Length
+EvenLetterCandidates//Length
+
+
+ELSclice
+
+
+(* ::Subsection:: *)
+(*Factor*)
 
 
 rootsSlice=Times@@DeleteDuplicates[Cases[NewIntDt,_root,Infinity]]
@@ -209,8 +255,16 @@ Test=Factor[Coefficient[TestN,rootsSlice],Modulus->$P]
 Test2=Factor[TestN/.root[x_]:>0,Modulus->$P]
 
 (*FactorsOdd=Times@@Map[CheckLetterFactor[Test,#]&,Range[191]]*)
-FactorsOdd=Times@@Map[CheckLetterFactor[Test,#]&,Range[191]]
-FactorsOdd=Times@@Map[CheckLetterFactor[Test2,#]&,Range[191]]
+FactorsOdd=Times@@Map[CheckLetterFactor[Test,#]&,Range[Length[EvenLetterCandidates]]]
+FactorsOdd=Times@@Map[CheckLetterFactor[Test2,#]&,Range[Length[EvenLetterCandidates]]]
+FactorsOdd=Times@@Map[CheckLetterFactor[OddLetterFactored,#]&,Range[Length[EvenLetterCandidates]]]
+
+Factor[OddLetterFactored/FactorsOdd/.Fac[n_]:>ELSclice[[n]],Modulus->$P]
+
+
+PrevReco2[[86]]
+sqrt1
+sqrt2
 
 
 FactorsOdd=Times@@Map[CheckLetterFactor[OddLetterFactored,#]&,Range[191]]
@@ -252,6 +306,10 @@ Factor[RecoFac/.SliceTpoint,Modulus->$P]
 
 
 =
+
+
+
+
 
 
 

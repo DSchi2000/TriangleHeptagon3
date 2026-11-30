@@ -113,7 +113,7 @@ OddPos[[1]]
 
 
 Get[HomeDir<>"/4DBasis/Parametrization.m"]
-Get["/home/daniel/Documents/PHD-LocalFiles/TriangleHeptagon3/SetUp/RunSimplifyOnGram.wls"]
+Get[HomeDir<>"/SetUp/RunSimplifyOnGram.wls"]
 
 
 
@@ -172,8 +172,15 @@ PrevReco3[[All,1]]
 
 
 
-pos1=58;
-pos2=55;
+PrevReco2[[All,1]]
+
+
+PrevReco2[[1]]
+PrevReco[[1]]
+
+
+pos1=20;
+pos2=2;
 linpos=GetLinPos[pos1,pos2,95];
 posInSolve=First[Flatten[Position[PrevReco,{pos1,pos2}]]];
 
@@ -198,8 +205,7 @@ Testletter=TestletterN/TestletterD
 (*dlog*)
 
 
-
-var=mt2;
+var=s12;
 EqnConstFull=Sum[D[G6,var] ds[var],{var,diffInvariants}];
 diffauxvar=First[Solve[EqnConstFull==0,ds[s16]]];
 sixpointdiff=Coefficient[diffauxvar[[1,2]],ds[var]];
@@ -214,7 +220,7 @@ CloseKernels[];
 LaunchKernels[5];
 
 
-(* ::Section:: *)
+(* ::Section::Closed:: *)
 (*Linear Independence*)
 
 
@@ -284,7 +290,7 @@ pivotCols = DeleteCases[pivotCols, _Missing][[All, 1]];
 IndependentOddLetters=OddLetters[[pivotCols]]//EchoFunction[Length];
 
 
-(* ::Section:: *)
+(* ::Section::Closed:: *)
 (*Fit One Entry*)
 
 
@@ -326,7 +332,7 @@ Position[nspace,1]
 IndependentOddLetters[[10]]
 
 
-(* ::Section:: *)
+(* ::Section::Closed:: *)
 (*Fit All*)
 
 
@@ -395,7 +401,7 @@ Export[CurrentDir<>"DLogFits-OddLetters.txt",DLogFits]
 Export[CurrentDir<>"OddLettersInd.txt",IndependentOddLetters]
 
 
-(* ::Section:: *)
+(* ::Section::Closed:: *)
 (*Cleaning Letters:*)
 
 
@@ -409,7 +415,7 @@ usedLetterPos=Flatten[Position[Table[Total[DLogFitsS[[All,2,i]]^2],{i,1,Length[I
 Complement[Range[Length[IndependentOddLetters]],usedLetterPos]
 
 
-(* ::Section:: *)
+(* ::Section::Closed:: *)
 (*Check remaining Problems:*)
 
 
@@ -459,3 +465,45 @@ Intersection[Fails,PrevReco[[All,1]]]
 
 
 Fails
+
+
+(* ::Section:: *)
+(*Analyze Todo's*)
+
+
+TODOS=ReadList[CurrentDir<>"TODOODD.txt"]
+
+
+pos=18;
+TODOS[[pos]]
+Position[PrevReco1,TODOS[[pos]]]
+Position[PrevReco2,TODOS[[pos]]]
+Position[PrevReco3,TODOS[[pos]]]
+Position[PrevReco4,TODOS[[pos]]]
+
+
+
+PrevReco2[[86]]
+
+
+
+
+
+Position[PrevReco1,root[-4 mt2 s56+s56^2] root[-4 mt2 s12 s34 s56+mt2^2 s56^2-2 mt2 s345 s56^2+s345^2 s56^2]]
+Position[PrevReco2,root[-4 mt2 s56+s56^2] root[-4 mt2 s12 s34 s56+mt2^2 s56^2-2 mt2 s345 s56^2+s345^2 s56^2]]
+Position[PrevReco3,root[-4 mt2 s56+s56^2] root[-4 mt2 s12 s34 s56+mt2^2 s56^2-2 mt2 s345 s56^2+s345^2 s56^2]]
+Position[PrevReco4,root[-4 mt2 s56+s56^2] root[-4 mt2 s12 s34 s56+mt2^2 s56^2-2 mt2 s345 s56^2+s345^2 s56^2]]
+
+
+PrevReco1[[86]]
+PrevReco1[[113]]
+
+PrevReco2[[86]]
+PrevReco2[[113]]
+
+
+
+
+
+
+

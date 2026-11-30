@@ -1,6 +1,6 @@
 (* ::Package:: *)
 
-(* ::Section::Closed:: *)
+(* ::Section:: *)
 (*Load Files*)
 
 
@@ -118,8 +118,8 @@ Transpose[FitVals]
 
 
 Get[ToString[StringJoin[HomeDir,"/files/ExtraRecoModules.m"]]];
-pos1=94;
-pos2=78;
+pos1=58;
+pos2=37;
 sqrt1=rootVector[[pos1]]
 sqrt2=rootVector[[pos2]]
 pos=GetLinPos[pos1,pos2,95];
@@ -141,8 +141,8 @@ PhaseSpacePoints//Length
 (*Integrate*)
 
 
-(*Get["/home/dschiebe/Documents/packages/trager/Trager.wl"]*)
-Get["/home/daniel/Documents/packages/trager/Trager.wl"]
+Get["/home/dschiebe/Documents/packages/trager/Trager.wl"]
+(*Get["/home/daniel/Documents/packages/trager/Trager.wl"]*)
 roots=DeleteDuplicates[Cases[NewIntDt,_root,Infinity]]
 rootrepls=Thread[Rule[roots,Map[rt[#]&,Range[Length[roots]]]]]
 qring=Expand[Table[(roots[[i]]/.root[x_]:>Denominator[x])rt[i]^2-(roots[[i]]/.root[x_]:>Numerator[x]),{i,Range[Length[roots]]}],Modulus->$P];
@@ -153,13 +153,51 @@ Dlog=TragerLogSubtractionNumeric[NewIntDt/.rootrepls,t,rtvars,qring,Modulus->$P]
 Dlog=Dlog/.invrootrepls;
 
 
+Dlog=Dlog/.Log[x_]:>Log[Factor[x/(x-2(x/.{root[y_]:>0})),Modulus->$P]]
+
+
 LogArg=Dlog/.Log[x_]:>x;
 TestN=Collect[Numerator[LogArg],_root,Factor,Modulus->$P]
 TestD=Collect[Denominator[LogArg],_root,Factor,Modulus->$P]
 OddLetterFactored=Factor[Expand[TestN*TestD,Modulus->$P]/.root[x_]^2:>x,Modulus->$P]
 
 
-EvenLetterCandidates=ReadList[HomeDir<>"/Reconstruction-NewPara/EvenLetterCandidates.txt"];
+Get[HomeDir<>"/4DBasis/Parametrization.m"]
+Get[HomeDir<>"/SetUp/RunSimplifyOnGram.wls"]
+EvenLetterCandidates=ReadList[HomeDir<>"/FitLetters/FinishedUsedEvenLetters.txt"];
+PrevReco1=ReadList[HomeDir<>"/Reconstruction-Odd-Letters/OddLetterReco1AB.txt"];
+PrevReco2=ReadList[HomeDir<>"/Reconstruction-Odd-Letters/OddLetterReco2AB.txt"];
+PrevReco3=ReadList[HomeDir<>"/Reconstruction-Odd-Letters/OddLetterReco2AB-PARA.txt"];
+
+PrevReco1=Delete[PrevReco1,DeleteDuplicates[Position[PrevReco1,$Failed][[All,1]]]/.n_Integer:>{n}];
+PrevReco2=Delete[PrevReco2,DeleteDuplicates[Position[PrevReco2,$Failed][[All,1]]]/.n_Integer:>{n}];
+PrevReco3=Delete[PrevReco3,DeleteDuplicates[Position[PrevReco3,$Failed][[All,1]]]/.n_Integer:>{n}];
+
+Simplified2=ParallelMap[SimplifyOnVarietyFactored[Factor[#/.KinematicRulesForward]]&,PrevReco3[[All,2]]]
+Simplified3=ParallelMap[SimplifyOnVarietyFactored[Factor[#/.KinematicRulesForward]]&,PrevReco3[[All,3]]]
+
+BigPos=Flatten[Position[Map[LeafCount[#]&,Simplified2], x_ /; x > 1000]]
+Simplified2Full=ParallelMap[SimplifyOnVarietyFactoredBest[#]&,Simplified2[[BigPos]]];
+Simplified2[[BigPos]]=Simplified2Full;
+PrevReco3[[All,2]]=Simplified2;
+PrevReco3[[All,3]]=Simplified3;
+
+files=FileNames["DLog*.txt", HomeDir<>"/Reconstruction-Odd-Letters/HandRecoLetters"];
+PrevReco4=Map[ReadList[#]&,files];
+
+PrevReco=SortBy[Join[PrevReco1,PrevReco2,PrevReco3],First]/.root[9 s56^2 (-2 mt2 s12-2 mt2 s34+mt2 s56+s345 s56)^2]:>3 s56 (-2 mt2 s12-2 mt2 s34+mt2 s56+s345 s56);
+
+
+
+EvenLetterCandidates=ReadList[HomeDir<>"/FitLetters/FinishedUsedEvenLetters.txt"];
+EvenLetterCandidates=DeleteDuplicates[Join[EvenLetterCandidates,PrevReco[[All,2]],PrevReco[[All,3]]]];
+EvenLetterCandidates=EvenLetterCandidates/.KinematicRulesBackWards//EchoTiming;
+
+EvenLetterCandidatesPara=DeleteDuplicates[DeleteElements[Flatten[Map[FactorList[#][[All,1]]&,EvenLetterCandidates]],{-1,1}]];
+EvenLetterCandidatesPara=DeleteDuplicates[Join[EvenLetterCandidatesPara]];
+EvenLetterCandidates=EvenLetterCandidatesPara;
+
+
 ELSclice=Factor[EvenLetterCandidates/.SliceTpoint,Modulus->$P];
 ELSclice//Length
 EvenLetterCandidates//Length
@@ -170,8 +208,10 @@ Test=Factor[Coefficient[TestN,rootsSlice],Modulus->$P]
 Test2=Factor[TestN/.root[x_]:>0,Modulus->$P]
 
 (*FactorsOdd=Times@@Map[CheckLetterFactor[Test,#]&,Range[191]]*)
-FactorsOdd=Times@@Map[CheckLetterFactor[Test,#]&,Range[191]]
-FactorsOdd=Times@@Map[CheckLetterFactor[Test2,#]&,Range[191]]
+FactorsOdd=Times@@Map[CheckLetterFactor[Test,#]&,Range[Length[EvenLetterCandidates]]]
+(*FactorsOdd=Times@@Map[CheckLetterFactor[Test2,#]&,Range[Length[EvenLetterCandidates]]]*)
+
+Factor[Test/FactorsOdd/.Fac[n_]:>ELSclice[[n]],Modulus->$P]
 
 
 FactorsOdd=Times@@Map[CheckLetterFactor[OddLetterFactored,#]&,Range[191]]
@@ -307,6 +347,7 @@ EvenLetterCandidates=ReadList[HomeDir<>"/Reconstruction-NewPara/EvenLetterCandid
 EvenLetterCandidates=Factor[EvenLetterCandidates/.KinematicRulesBackWards]
 
 
+EvenLetterCandidates=Factor[EvenLetterCandidates/.KinematicRulesBackWards]
 EvenLetterCandidatesPara=DeleteDuplicates[DeleteElements[Flatten[Map[FactorList[#][[All,1]]&,EvenLetterCandidates]],{-1,1}]];
 EvenLetterCandidatesPara=DeleteDuplicates[Join[EvenLetterCandidatesPara,Avecs]];
 EvenLetterCandidates=EvenLetterCandidatesPara;
@@ -439,6 +480,4 @@ ExpandNumerator[ExpandDenominator[TestArg]]
 
 aNew=(a1 a2+b1 b2 r1^2)
 bNew=(a2 b1+a1 b2 )
-
-
 

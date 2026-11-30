@@ -202,11 +202,11 @@ pivotCols = DeleteCases[pivotCols, _Missing][[All, 1]];
 IndependentEvenLetters=EvenLetterCands[[pivotCols]]//EchoFunction[Length];
 
 
-(* ::Section:: *)
+(* ::Section::Closed:: *)
 (*Fit one*)
 
 
-Close[Kernels]
+CloseKernels[];
 LaunchKernels[5];
 
 
@@ -224,84 +224,36 @@ res[[1]]/.n_Integer:>RationalReconstruct[n]
 
 
 (* ::Section:: *)
-(*Fit All*)
+(*Fit All 2*)
 
 
-EvenPos=RemEvenPos;
-
-
-IndependentEvenLettersCut;
-IndependentEvenLettersCut//Length
-PhaseSpacePointsCut=PhaseSpacePoints[[;;Length[IndependentEvenLettersCut]+10]];
-
-
-CloseKernels[];
-LaunchKernels[10];
-
-
-(*var=s234;*)
+ClearAll[NullSpaceMats]
 Monitor[Table[
-EqnConstFull=Sum[D[G6,var] ds[var],{var,diffInvariants}];
-diffauxvar=First[Solve[EqnConstFull==0,ds[s16]]];
 sixpointdiff=Coefficient[diffauxvar[[1,2]],ds[var]];
-FIT[var]=Table[
-linpos=GetLinPos[EvenPos[[q,1]],EvenPos[[q,2]],95];
-fitvec=LinearTerm[var][[;;200,1,linpos]];
-PhaseSpacePointsCut=PhaseSpacePoints[[;;200]];
-NullSpaceMat=ParallelTable[Join[Expand[(D[Log[IndependentEvenLettersCut],var]+sixpointdiff D[Log[IndependentEvenLettersCut],s16])/.PhaseSpacePointsCut[[i]],Modulus->$P],{-fitvec[[i]]}],{i,1,80}];
-res=NullSpace[NullSpaceMat,Modulus->$P];
-fit=res[[1]]/.n_Integer:>RationalReconstruct[n];
-{EvenPos[[q,1]],EvenPos[[q,2]],fit},{q,1,Length[EvenPos]}
-],{var,DeleteElements[diffInvariants,{s16}]}],ToString[StringForm["Running ``: ``/``",var,q,Length[EvenPos]]]]
+
+NullSpaceMats[var]=ParallelTable[
+tpointCut=Delete[PhaseSpacePoints[[i]],Flatten[Map[Position[diffInvariants,#]&,{var,s16}]]/.n_Integer:>{n}];
+tpointFull=PhaseSpacePoints[[i]];
+Expand[(D[Log[IndependentEvenLetters/.tpointCut],var]+sixpointdiff D[Log[IndependentEvenLetters],s16])/. {Derivative[1][root][x_]:>root[x]/(2x)}/.tpointFull/.root[n_]:>PowerMod[n,1/2,$P],Modulus->$P],{i,1,177}],{var,DeleteElements[diffInvariants,{s16}]}],{var}];
 
 
-Table[FIT[var][[-2]],{var,DeleteElements[diffInvariants,{s16}]}][[All,3,-1]]
-
-
-
-BuildDLogFits[dvartables_]:=Module[{Rem},
-If[MemberQ[dvartables[[All,3,-1]],0],Return[{{dvartables[[1,1]],dvartables[[1,2]]},$Failed}]];
-Return[{{dvartables[[1,1]],dvartables[[1,2]]},Flatten[Table[
-Rem=DeleteDuplicates[dvartables[[All,3,i]]];
-If[Length[Rem]>1,Rem=DeleteElements[Rem,{0}];If[Length[Rem]>1,Rem=$Failed,Rem],Rem]
-,{i,1,Length[dvartables[[1,3]]]}
-]][[;;-2]]}]
+DLogFits=Monitor[Table[
+Mats=Table[
+TestMat=NullSpaceMats[var];
+pos1=EvenPos[[q,1]];
+pos2=EvenPos[[q,2]];
+linpos=GetLinPos[pos1,pos2,95];
+fitvec=LinearTerm[var][[;;177,1,linpos]];
+MapThread[Append, {TestMat, -fitvec}],{var,DeleteElements[diffInvariants,{s16}]}];
+nspaces=NullSpace[Join@@Mats,Modulus->$P];
+If[Length[nspaces]>0,nspace=nspaces[[1]]/.n_Integer:>RationalReconstruct[n];,nspace=$Failed,
+If[nspaces[[1,-1]]===0,nspace=$Failed];
 ];
-
-BuildDLogFits[Table[FIT[var][[-1]],{var,DeleteElements[diffInvariants,{s16}]}]]
-
-
-DLogFitsNew=Table[BuildDLogFits[Table[FIT[var][[evenpos]],{var,DeleteElements[diffInvariants,{s16}]}]],{evenpos,1,Length[FIT[mt2]]}];
-
-
-FIT[var][[1,3]]//Length
-
-
-RemEvenPos=DLogFits[[Position[DLogFits,$Failed][[All,1]],1]]
-
-
-DLogFits2=Delete[DLogFits,Position[DLogFits,$Failed][[All,1]]/.n_Integer:>{n}]
-
-
-Position[DLogFits,$Failed][[All,1]]
-
-
-Table[Total[DLogFits[[All,2,i]]^2],{i,1,Length[IndependentEvenLetters]}]
-
-
-IndependentEvenLetters
-
-
-DLogFits2[[All,2,-9]]
-
-
-Export[CurrentDir<>"DLogFitsEven-old.txt",DLogFits]
-Export[CurrentDir<>"EvenLettersInd.txt",IndependentEvenLetters]
+{{EvenPos[[q,1]],EvenPos[[q,2]]},nspace},{q,1,Length[EvenPos]}],ToString[StringForm["Running: ``/``",q,Length[EvenPos]]]]
 
 
 
-Export[CurrentDir<>"DLogFitsEven.txt",DLogFitsNew]
-Export[CurrentDir<>"UsedEvenLetters.txt",IndependentEvenLettersCut]
+Position[DLogFits,$Failed]
 
 
 (* ::Section:: *)
@@ -311,10 +263,34 @@ Export[CurrentDir<>"UsedEvenLetters.txt",IndependentEvenLettersCut]
 DLogFits=SortBy[Join[DLogFits2,DLogFitsNew],First]
 
 
-usedLetterPos=Flatten[Position[Table[Total[DLogFitsNew[[All,2,i]]^2],{i,1,Length[IndependentEvenLettersCut]}]/.n_/;(n>0):>1,1]]
+usedLetterPos=Flatten[Position[Table[Total[DLogFits[[All,2,i]]^2],{i,1,Length[IndependentEvenLetters]}]/.n_/;(n>0):>1,1]]
 
 
 usedLetterPos//Length
 
 
 IndependentEvenLettersCut=IndependentEvenLetters[[usedLetterPos]];
+
+
+Export[CurrentDir<>"FinishedDLogFitsEven.txt",DLogFits]
+Export[CurrentDir<>"FinishedUsedEvenLetters.txt",IndependentEvenLettersCut]
+
+
+(* ::Section:: *)
+(*Linear Independence Even entries:*)
+
+
+LinPos=Map[GetLinPos[#[[1]],#[[2]],95]&,EvenPos];
+tpoint=Last[PhaseSpacePoints][[All,2]];
+MatSpace=Expand[Sum[tpoint[[i]]Normal[LinearTerm[diffInvariants[[i]]][[;;Length[LinPos],1,LinPos]]],{i,1,Length[diffInvariants]}],Modulus->$P];
+
+
+Rech=RowReduce[MatSpace,Modulus->$P]/.n_Integer:>RationalReconstruct[n];
+M=MatSpace;
+Rech//MatrixPlot
+pivotCols = DeleteCases[FirstPosition[#, x_ /; x != 0] & /@ Rech, _Missing][[All, 1]]
+LinDeps=Table[Rech[[All,q]] . Table[Ent[i],{i,1,Length[MatSpace]}],{q,1,Length[MatSpace]}];
+pivotCols//Length
+
+
+
