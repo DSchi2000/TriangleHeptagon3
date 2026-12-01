@@ -131,7 +131,7 @@ PrevReco3=Delete[PrevReco3,DeleteDuplicates[Position[PrevReco3,$Failed][[All,1]]
 files=FileNames["DLog*.txt", HomeDir<>"/Reconstruction-Odd-Letters/HandRecoLetters"];
 PrevReco4=Map[ReadList[#]&,files];
 
-PrevReco=SortBy[Join[PrevReco1,PrevReco2,PrevReco3,PrevReco4],First]
+PrevReco=SortBy[Join[PrevReco1,PrevReco3,PrevReco4],First]
 
 
 files=FileNames["IntegratedFunc-*.txt", HomeDir<>"/Reconstruction-Odd-Letters/HandRecoLetters"];
@@ -161,7 +161,7 @@ Simplified2[[BigPos]]=Simplified2Full;
 
 PrevReco3[[All,2]]=Simplified2;
 PrevReco3[[All,3]]=Simplified3;
-PrevReco=SortBy[Join[PrevReco1,PrevReco2,PrevReco3,PrevReco4],First]
+PrevReco=SortBy[Join[PrevReco1,PrevReco3,PrevReco4],First]
 
 
 PrevReco3[[All,1]]
@@ -171,7 +171,6 @@ PrevReco3[[All,1]]
 (*Test one*)
 
 
-
 PrevReco2[[All,1]]
 
 
@@ -179,8 +178,8 @@ PrevReco2[[1]]
 PrevReco[[1]]
 
 
-pos1=20;
-pos2=2;
+pos1=14;
+pos2=1;
 linpos=GetLinPos[pos1,pos2,95];
 posInSolve=First[Flatten[Position[PrevReco,{pos1,pos2}]]];
 
@@ -220,7 +219,7 @@ CloseKernels[];
 LaunchKernels[5];
 
 
-(* ::Section::Closed:: *)
+(* ::Section:: *)
 (*Linear Independence*)
 
 
@@ -290,7 +289,7 @@ pivotCols = DeleteCases[pivotCols, _Missing][[All, 1]];
 IndependentOddLetters=OddLetters[[pivotCols]]//EchoFunction[Length];
 
 
-(* ::Section::Closed:: *)
+(* ::Section:: *)
 (*Fit One Entry*)
 
 
@@ -301,16 +300,6 @@ NullSpaceMats[var]=ParallelTable[
 tpointCut=Delete[PhaseSpacePoints[[i]],Flatten[Map[Position[diffInvariants,#]&,{var,s16}]]/.n_Integer:>{n}];
 tpointFull=PhaseSpacePoints[[i]];
 Expand[(D[Log[IndependentOddLetters/.tpointCut],var]+sixpointdiff D[Log[IndependentOddLetters],s16])/. {Derivative[1][root][x_]:>root[x]/(2x)}/.tpointFull/.root[n_]:>PowerMod[n,1/2,$P],Modulus->$P],{i,1,76}],{var,DeleteElements[diffInvariants,{s16}]}],{var}];
-
-
-IndependentOddLetters[[1]]
-
-
-
-Complement[OddPos,PrevReco[[All,1]]]
-
-
-PrevReco[[All,1]]
 
 
 var=mt2;
@@ -332,7 +321,7 @@ Position[nspace,1]
 IndependentOddLetters[[10]]
 
 
-(* ::Section::Closed:: *)
+(* ::Section:: *)
 (*Fit All*)
 
 
@@ -368,8 +357,7 @@ fit=NullSpace[Mat,Modulus->$P][[1]]/.n_Integer:>RationalReconstruct[n];
 
 
 Position[DLogFits,$Failed]
-Fails=DLogFitsNew[[Position[DLogFits,$Failed][[All,1]],1]]
-Complement[Fails,fails1]
+Fails=DLogFits[[Position[DLogFits,$Failed][[All,1]],1]]
 
 
 Position[OddPos,{58,55}]
@@ -401,7 +389,7 @@ Export[CurrentDir<>"DLogFits-OddLetters.txt",DLogFits]
 Export[CurrentDir<>"OddLettersInd.txt",IndependentOddLetters]
 
 
-(* ::Section::Closed:: *)
+(* ::Section:: *)
 (*Cleaning Letters:*)
 
 
@@ -415,17 +403,8 @@ usedLetterPos=Flatten[Position[Table[Total[DLogFitsS[[All,2,i]]^2],{i,1,Length[I
 Complement[Range[Length[IndependentOddLetters]],usedLetterPos]
 
 
-(* ::Section::Closed:: *)
+(* ::Section:: *)
 (*Check remaining Problems:*)
-
-
-Fails
-
-
-OddPos//Length
-
-
-
 
 
 unknowns=Fails
@@ -500,8 +479,6 @@ PrevReco1[[113]]
 
 PrevReco2[[86]]
 PrevReco2[[113]]
-
-
 
 
 

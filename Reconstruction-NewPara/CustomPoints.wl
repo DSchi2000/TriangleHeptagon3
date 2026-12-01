@@ -71,7 +71,7 @@ Export[ToString[StringForm["``/``/CustomPoints.txt",CurrentDir,OutPutPath]],mand
 mandpoints[[1]]
 
 
-(* ::Section::Closed:: *)
+(* ::Section:: *)
 (*Bivariate Slice*)
 
 
@@ -91,7 +91,7 @@ bvec=PTSRPL[[2]];
 bvec[[Range[6],2]]=ConstantArray[0,6];
 cvec=PTSRPL[[2]];
 cvec[[Range[3]+6,2]]=ConstantArray[0,3];
-Export["BiVariateSliceParameters.txt",{avec,bvec}]
+Export["BiVariateSliceParameters.txt",{avec,bvec,cvec}]
 
 Export["slice_a.txt", {StringRiffle[ToString /@ avec[[All,2]], " "]}, "Lines"];
 Export["slice_b.txt", {StringRiffle[ToString /@ bvec[[All,2]], " "]}, "Lines"];
@@ -130,7 +130,7 @@ mandpoints[[2]]
 
 
 
-(* ::Section:: *)
+(* ::Section::Closed:: *)
 (*FullSamples*)
 
 

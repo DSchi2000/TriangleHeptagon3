@@ -1,5 +1,9 @@
 (* ::Package:: *)
 
+(* ::Section:: *)
+(*Initial load*)
+
+
 If[$FrontEnd===Null,$DIR=Directory[],$DIR=NotebookDirectory[]];
 parts = FileNameSplit[$DIR];
 pos = First@FirstPosition[parts, "TriangleHeptagon3"];
@@ -30,7 +34,7 @@ LinearTerm2[usedvars[[i]]]=ReadList[FileNameJoin[{Directory[],ToString[StringFor
 ];*)
 
 
-(* ::Section:: *)
+(* ::Section::Closed:: *)
 (*Load Samples*)
 
 
@@ -67,7 +71,7 @@ PhaseSpacePoints//Length
 Expand[LinearTerm[s12][[;;20,1,1]]*(PhaseSpacePoints[[;;20,2,2]]),Modulus->$P]
 
 
-(* ::Section::Closed:: *)
+(* ::Section:: *)
 (*Load Samples UVar for Debug*)
 
 
@@ -92,7 +96,7 @@ LinearTerm[s12]//Length
 PhaseSpacePoints//Length
 
 
-(* ::Section:: *)
+(* ::Section::Closed:: *)
 (*Variable Shift Tech*)
 
 
@@ -141,12 +145,12 @@ PrevReco3=Delete[PrevReco3,DeleteDuplicates[Position[PrevReco3,$Failed][[All,1]]
 files=FileNames["DLog*.txt", CurrentDir<>"HandRecoLetters"];
 PrevReco4=Map[ReadList[#]&,files];
 
-PrevReco=SortBy[Join[PrevReco1,PrevReco2,PrevReco3,PrevReco4],First]
+PrevReco=SortBy[Join[PrevReco1,PrevReco3,PrevReco4],First]
 OddPosRem=Complement[OddPos,PrevReco[[All,1]]]
 VarGrid=ReadList[HomeDir<>"/Reconstruction1/VarGrid.txt"];
 
 
-(* ::Section:: *)
+(* ::Section::Closed:: *)
 (*Linear Dependencies*)
 
 
@@ -209,8 +213,8 @@ Intersection[Basis,unsolved]//EchoFunction[Length]
 G6=Get[HomeDir<>"/SetUp/SixPointGram.txt"];
 DLogs=ReadList[CurrentDir<>"Dlogs.txt"];
 IntegrandsReco=ReadList[CurrentDir<>"Integrands-Sorted.txt"];
-pos1=90;
-pos2=45;
+pos1=72;
+pos2=63;
 RemPos=First[Flatten[Position[OddPos,{pos1,pos2}]]]
 ExponentsNumi=Exponent[Numerator[IntegrandsReco[[RemPos,2]]],t]
 ExponentsDeno=Exponent[Denominator[IntegrandsReco[[RemPos,2]]],t]
@@ -219,6 +223,26 @@ Entryusedvars=VarGrid[[pos1,pos2]]
 
 rootVector[[pos1]]//Variables//Sort
 rootVector[[pos2]]//Variables//Sort
+
+
+
+Get[FileNameJoin[{HomeDir,"files/HexaBoxModules.m"}]];
+Momenta={p[2],p[3],p[4],p[5]}
+MomentaC={p[1],p[2],p[3],p[4]}
+GramA=Det[Table[Expand[2vec1 vec2],{vec1,Momenta},{vec2,Momenta}]/.mandelstamScalarProducts/.kinematics];
+GramC=Det[Table[Expand[2vec1 vec2],{vec1,MomentaC},{vec2,MomentaC}]/.mandelstamScalarProducts/.kinematics];
+Gram2L=Det[Table[Expand[2vec1 vec2],{vec1,Momenta},{vec2,MomentaC}]/.mandelstamScalarProducts/.kinematics];
+GramA//Variables
+
+
+intvar=mt2
+TestInt=IntegrandsReco[[RemPos,2]][[First[Flatten[Position[diffInvariants,intvar]]]]]
+Factor[Gram2L/.SliceTpoint,Modulus->$P]
+root[Factor[GramA/.SliceTpoint,Modulus->$P]]
+
+IntegrandSliceNew=Factor[TestInt/. root[Factor[GramC/.SliceTpoint,Modulus->$P]]->Factor[Gram2L/.SliceTpoint,Modulus->$P]/root[Factor[GramC/.SliceTpoint,Modulus->$P]],Modulus->$P]
+Exponent[TestInt//Numerator,t]
+numpower=Exponent[IntegrandSliceNew//Numerator,t]
 
 
 (* ::Section:: *)
@@ -287,12 +311,12 @@ Expand[SliceTpoint/.t->phasespacepointsUV[[-1,-1,2]],Modulus->$P]
 phasespacepointsUV[[-1]]
 
 
-(* ::Subsection::Closed:: *)
+(* ::Subsection:: *)
 (*Letters*)
 
 
 (*EvenLetterCandidates=ReadList[HomeDir<>"/Reconstruction-NewPara/EvenLetterCandidates.txt"];*)
-EvenLetterCandidates=ReadList[HomeDir<>"/FitLetters/UsedEvenLetters.txt"];
+EvenLetterCandidates=ReadList[HomeDir<>"/FitLetters/FinishedUsedEvenLetters.txt"];
 ELSclice=Factor[EvenLetterCandidates/.SliceTpoint,Modulus->$P];
 ELSclice//Length
 EvenLetterCandidates//Length
@@ -302,21 +326,41 @@ EvenLetterCandidates//Length
 (*Fit Deno*)
 
 
-intvar=s34
+
 intvarpos=First[Flatten[Position[diffInvariants,intvar]]];
 numpower=ExponentsNumi[[intvarpos]];
+
 IntegrandSlice=IntegrandsReco[[RemPos]][[2,intvarpos]]
+(*IntegrandSlice=IntegrandSliceNew;
+numpower=Exponent[IntegrandSliceNew//Numerator,t]*)
 SliceDenominator=Denominator[IntegrandSlice]/.root[x_]:>1
 DenoFactors=Times@@Map[CheckLetterFactor[SliceDenominator,#]&,Range[Length[EvenLetterCandidates]]]
 DenominatorFromFactors=DenoFactors/.Fac[n_]:>EvenLetterCandidates[[n]]
 SliceDenominator/Factor[DenominatorFromFactors/.SliceTpoint,Modulus->$P]
 
 
+
+Position[ELSclice, (294804409+1339613269 t+t^2)]
+Position[ELSclice,(507831704+t)]
+Position[ELSclice, (962501066+t)]
+
+
+ELSclice[[66]]
+ELSclice[[70]]
+ELSclice[[71]]
+
+
 (* ::Section:: *)
 (*Reconstruction*)
 
 
-LaunchKernels[5];
+CloseKernels[];
+LaunchKernels[20];
+
+
+ExtraFacFromBasis=Gram2L;
+(*ExtraFacFromBasisN=Expand[ExtraFacFromBasis/.PhaseSpacePoints,Modulus->$P];*)
+ExtraFacFromBasisN=1;
 
 
 Get[ToString[StringJoin[HomeDir,"/files/ExtraRecoModules.m"]]];
@@ -325,6 +369,8 @@ sqrt2=rootVector[[pos2]];
 pos=GetLinPos[pos1,pos2,95];
 sqrt1N=PowerMod[sqrt1/.PhaseSpacePoints,1/2,$P];
 sqrt2N=PowerMod[sqrt2/.PhaseSpacePoints,1/2,$P];
+
+
 DenominatorFromFactorsN=Expand[DenominatorFromFactors/.PhaseSpacePoints,Modulus->$P];
 FitVals=Join[Table[LinearTerm[var][[All,1,pos]],{var,diffInvariants}]];
 usedvars=VarGrid[[pos1,pos2]];
@@ -337,17 +383,22 @@ Integrands=Integrands*(root[sqrt2]/root[sqrt1])/.root[1]->1/.SliceTpoint/.root[x
 
 
 (*intvar=s34;*)
-fitvec=Expand[FitVals[[All,First[Flatten[Position[diffInvariants,intvar]]]]]*DenominatorFromFactorsN/(sqrt2N/sqrt1N),Modulus->$P];
-Reco=ReconstructFUNCS[fitvec,PhaseSpacePoints[[All,Flatten[Map[Position[diffInvariants,#]&,usedvars]],2]],usedvars,numpower,0,Debug->True]
-Func=BuildFunction[Reco[[1,1]],Reco[[2]]]/.n_Integer:>RationalReconstruct[n]
+fitvec=Expand[FitVals[[All,First[Flatten[Position[diffInvariants,intvar]]]]]*DenominatorFromFactorsN/(ExtraFacFromBasisN*sqrt2N/sqrt1N),Modulus->$P];
+Reco=ReconstructFUNCS[fitvec,PhaseSpacePoints[[All,Flatten[Map[Position[diffInvariants,#]&,usedvars]],2]],usedvars,numpower,0,Debug->True];
+Func=BuildFunction[Reco[[1,1]],Reco[[2]]]/.n_Integer:>RationalReconstruct[n];
 FullFunc=Func/DenominatorFromFactors *(root[sqrt2]/root[sqrt1])/.root[1]->1
+FullFunc=Factor[FullFunc/.root[GramC]:>1/root[GramA]];
+
+
+
 
 
 (* ::Section:: *)
 (*Integrate*)
 
 
-Get["/home/daniel/Documents/packages/trager/Trager.wl"]
+(*Get["/home/daniel/Documents/packages/trager/Trager.wl"]*)
+Get["/home/dschiebe/Documents/packages/trager/Trager.wl"]
 roots=DeleteDuplicates[Cases[FullFunc,_root,Infinity]]
 rootrepls=Thread[Rule[roots,Map[rt[#]&,Range[Length[roots]]]]]
 qring=Expand[Table[rt[i]^2-(roots[[i]]/.root[x_]:>x),{i,Range[Length[roots]]}]]
@@ -357,16 +408,46 @@ Dlog=TragerLogSubtraction[FullFunc/.rootrepls,intvar,rtvars,qring,Debug->True,Pa
 Dlog=Dlog/.invrootrepls;
 
 
+(*Num=Collect[Numerator[First[Cases[{Dlog},_Log,Infinity]/.Log[x_]:>x]],_root,Factor]
+NumNew=Collect[Numerator[Together[Num/.root[GramA]->(Gram2L root[GramC] )/GramC]],_root,Factor]*)
+
+
+
+
+
 Num=Collect[Numerator[First[Cases[{Dlog},_Log,Infinity]/.Log[x_]:>x]],_root,Factor];
+(*NumNew=Num*)
 usedroots=Times@@Cases[Num,_root,Infinity]
 bvac=Factor[Coefficient[Num,usedroots]]
 avac=Factor[Num/.root[x_]:>0]
+Export[CurrentDir<>"HandRecoLetters/"<>ToString[StringForm["NCR_DLog-``-``.txt",pos1,pos2]],{{pos1,pos2},avac,bvac,usedroots}]
+Export[CurrentDir<>"HandRecoLetters/"<>ToString[StringForm["NCR_IntegratedFunc-``-``.txt",pos1,pos2]],{{pos1,pos2},Dlog}]
+
+
+
+usedroots=Times@@Cases[NumNew,_root,Infinity]
+bvac=Factor[Coefficient[NumNew,usedroots]]
+avac=Factor[NumNew/.root[x_]:>0]
 Export[CurrentDir<>"HandRecoLetters/"<>ToString[StringForm["DLog-``-``.txt",pos1,pos2]],{{pos1,pos2},avac,bvac,usedroots}]
-Export[CurrentDir<>"HandRecoLetters/"<>ToString[StringForm["IntegratedFunc-``-``.txt",pos1,pos2]],{{pos1,pos2},Dlog}]
+(*Export[CurrentDir<>"HandRecoLetters/"<>ToString[StringForm["IntegratedFunc-``-``.txt",pos1,pos2]],{{pos1,pos2},Dlog}]*)
 
 
 
-(* ::Section:: *)
+
+DLogLetter=(avac+bvac usedroots)/(avac-bvac usedroots);
+var=s34;
+EqnConstFull=Sum[D[G6,var] ds[var],{var,diffInvariants}];
+diffauxvar=First[Solve[EqnConstFull==0,ds[s16]]];
+sixpointdiff=Coefficient[diffauxvar[[1,2]],ds[var]];
+fitvec=LinearTerm[var][[;;200,1,pos]];
+TestVec=Expand[(D[Log[DLogLetter],var]+sixpointdiff D[Log[DLogLetter],s16])/. {Derivative[1][root][x_]:>root[x]/(2x)}/.PhaseSpacePoints[[;;10]]/.root[n_]:>PowerMod[n,1/2,$P],Modulus->$P]
+Expand[fitvec[[;;10]]/TestVec,Modulus->$P]/.n_Integer:>RationalReconstruct[n]
+
+
+  
+
+
+(* ::Section::Closed:: *)
 (*TestZone*)
 
 
@@ -424,3 +505,6 @@ Factor[Test+Q G6]
 
 
 Factor[mt2/.KinematicRulesBackWards/.KinematicRulesForward]
+
+
+
