@@ -169,22 +169,130 @@ Letter2=ttbbFamilyDlog["OddLetters"][[255]]
 
 PrevReco={Letter1,Letter2}
 
-aFac=PrevReco[[i,2]];
-bFac=PrevReco[[i,3]];
-rootPart=PrevReco[[i,4]];
+Monitor[OddLetters=Table[
+aFac=PrevReco[[i,1]];
+bFac=PrevReco[[i,2]];
+rootPart=PrevReco[[i,3]];
 Test=Factor[(aFac+bFac rootPart)/(aFac-bFac rootPart)];
 TestletterN=Numerator[Test];
 TestletterD=Denominator[Test];
 
 TestletterN=Collect[TestletterN,_root,Factor];
 TestletterD=Collect[TestletterD,_root,Factor];
+TestletterN/TestletterD,{i,Range[Length[PrevReco]]}],{i}];
 
 
-DLog=1/4(-Log[Letter1]+Log[Letter2])
+DLog=1/4(-Log[OddLetters[[1]]]+Log[OddLetters[[2]]]);
+
+
+Expand[D[DLog/.KinematicRulesBackWards,s12]/.phasespacepointsPara[[1]]/.Derivative[1][root][x_]:>root[x]/(2x)/.root[x_]:>PowerMod[Expand[x,Modulus->$P],1/2,$P],Modulus->$P]
+
+
+avecs=ReadList["/home/dschiebe/Documents/PhD-Files/TriangleHeptagon3/Reconstruction-NewPara/BiVariateSliceParameters.txt"]
+
+
+SliceTpoint=Thread[Rule[avecs[[1,All,1]],avecs[[1,All,2]]+x avecs[[2,All,2]]+y avecs[[3,All,2]]]]
+
+
+FitValsPara[[1]]
+
+
+Collect[D[DLog/.KinematicRulesBackWards,s12]/.Derivative[1][root][x_]:>root[x]/(2x),_root]
 
 
 sqrt1
 sqrt2
 
 
+phasespacepointsPara[[1,All,1]]
 
+
+Test=Expand[D[DLog/.KinematicRulesBackWards,c1]/.phasespacepointsPara[[1,{1,2,3,4,5,6,8,9}]]/.Derivative[1][root][x_]:>root[x]/(2x),Modulus->$P]
+
+
+Collect[Test/.root[x_]^2:>x/.root[x_]^4:>x^2,_root,Factor,Modulus->$P]/.root[x_]:>rt[A]
+
+
+NewTest=Collect[Collect[D[DLog,mt2]/.Derivative[1][root][x_]:>root[x]/(2x),_root]/.root[x_]^2:>x,_root,Factor]
+
+
+Factor[Expand[Together[NewTest/.PhaseSpacePoints[[1]],Modulus->$P]/.root[x_]^2:>x/.root[x_]^3:>root[x]x,Modulus->$P]/.root[x_]^2:>x/.root[x_]^4:>x^2,Modulus->$P]
+
+
+rts=DeleteDuplicates[Cases[DLog,_root,Infinity]]
+
+
+mt2^2 s12^2 s234^2-2 mt2^2 s12 s123 s234^2+mt2^2 s123^2 s234^2+2 mt2^2 s12 s123 s234 s34-2 mt2^2 s123^2 s234 s34-2 mt2 s12 s123 s16 s234 s34+2 mt2 s123^2 s16 s234 s34+4 mt2 s12 s123 s23 s234 s34+mt2^2 s123^2 s34^2-2 mt2 s123^2 s16 s34^2+s123^2 s16^2 s34^2+2 mt2 s12 s123 s234^2 s345-2 mt2 s123^2 s234^2 s345+2 mt2 s123^2 s234 s34 s345-2 s123^2 s16 s234 s34 s345+s123^2 s234^2 s345^2-2 mt2 s12^2 s234^2 s45+2 mt2 s12 s123 s234^2 s45-2 mt2 s12 s123 s234 s34 s45+2 s12 s123 s16 s234 s34 s45-2 s12 s123 s234^2 s345 s45+s12^2 s234^2 s45^2+2 mt2^2 s12 s23 s234 s56-2 mt2^2 s123 s23 s234 s56-4 mt2^2 s12 s23 s34 s56+2 mt2^2 s123 s23 s34 s56+4 mt2 s12 s16 s23 s34 s56-2 mt2 s123 s16 s23 s34 s56-4 mt2 s12 s23^2 s34 s56-2 mt2 s12 s23 s234 s345 s56+4 mt2 s123 s23 s234 s345 s56-2 mt2 s123 s23 s34 s345 s56+2 s123 s16 s23 s34 s345 s56-2 s123 s23 s234 s345^2 s56-2 mt2 s12 s23 s234 s45 s56+4 mt2 s12 s23 s34 s45 s56-4 s12 s16 s23 s34 s45 s56+2 s12 s23 s234 s345 s45 s56+mt2^2 s23^2 s56^2-2 mt2 s23^2 s345 s56^2+s23^2 s345^2 s56^2//Variables
+
+
+rts[[3]]/.root[x_]:>x
+
+
+Get[HomeDir<>"/SetUp/RunSimplifyOnGram.wls"]
+
+
+SimplifyOnVarietyFactoredBest[rts[[3]]/.root[x_]:>x]
+
+
+Expand[RowReduce[Expand[rts/.PhaseSpacePoints[[;;3]]/.root[x_]:>x,Modulus->$P],Modulus->$P],Modulus->$P]//MatrixPlot
+
+
+
+
+
+rtspara=Factor[rts/.root[x_]:>x/.KinematicRulesBackWards];
+
+
+rtspara[[2]]
+rtspara[[3]]
+
+
+sim3=SimplifyOnVarietyFactoredBest[Factor[(c1 s234-c2 s234+c2 s34-c3 s34-c1 s56) /.KinematicRulesForward]]
+
+
+SimplifyOnVarietyFactoredBest[Factor[(c2 s12-c3 s12-c1 s234+c2 s234-c2 s34+c3 s34+s56+c1 s56+c3 s56)  /.KinematicRulesForward]]
+
+
+Expand[rts[[3]]/.root[x_]:>x/.PhaseSpacePoints[[1]],Modulus->$P]
+
+
+Factor[GramC]
+rts[[3]]/.root[x_]:>x
+
+
+GramC=(s12^2 s23^2-2 s12^2 s23 s234+2 s12 s123 s23 s234+s12^2 s234^2-2 s12 s123 s234^2+s123^2 s234^2+2 s12 s123 s23 s34-2 s12 s23^2 s34+2 s12 s123 s234 s34-2 s123^2 s234 s34+2 s12 s23 s234 s34+2 s123 s23 s234 s34+s123^2 s34^2-2 s123 s23 s34^2+s23^2 s34^2-2 s12 s23^2 s56+2 s12 s23 s234 s56-2 s123 s23 s234 s56-4 s12 s23 s34 s56+2 s123 s23 s34 s56-2 s23^2 s34 s56+s23^2 s56^2)
+
+
+rpls={rts[[3]]->sim3 root[GramC]};
+
+
+Letter2Test=Factor[Letter2/.rpls]
+
+
+Expand[rts[[3]]/.PhaseSpacePoints[[1]]/.root[x_]:>PowerMod[x,1/2,$P],Modulus->$P]
+Expand[rts[[3]]/.rpls/.PhaseSpacePoints[[1]]/.root[x_]:>PowerMod[x,1/2,$P],Modulus->$P]
+
+
+Letter2Test[[3]]
+
+
+Get[FileNameJoin[{HomeDir,"files/HexaBoxModules.m"}]];
+Momenta={p[1],p[3],p[4],p[5]}
+MomentaC={p[1],p[2],p[3],p[4]}
+GramA=Expand[Det[Table[Expand[2vec1 vec2],{vec1,Momenta},{vec2,Momenta}]/.mandelstamScalarProducts/.kinematics]];
+GramC=Expand[Det[Table[Expand[2vec1 vec2],{vec1,MomentaC},{vec2,MomentaC}]/.mandelstamScalarProducts/.kinematics]];
+Gram2L=Expand[Det[Table[Expand[2vec1 vec2],{vec1,Momenta},{vec2,MomentaC}]/.mandelstamScalarProducts/.kinematics]];
+Factor[Gram2L]
+GramA//Variables
+
+
+reppls2={root[GramC]->Gram2L root[GramA]/GramA};
+
+
+Test=Factor[Letter2Test[[3]]/.reppls2]/.root[x_]:>1
+
+
+FullSimplify
+
+
+SimplifyOnVarietyFactoredBest[Factor[Test/.KinematicRulesBackWards]/.KinematicRulesForward]

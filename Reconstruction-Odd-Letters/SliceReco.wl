@@ -162,8 +162,21 @@ Return[SymFactor];
 
 
 Get[ToString[StringJoin[HomeDir,"/files/ExtraRecoModules.m"]]];
-pos1=84;
-pos2=64;
+pos1=93;
+pos2=75;
+
+
+Get[FileNameJoin[{HomeDir,"files/HexaBoxModules.m"}]];
+Momenta={p[1],p[3],p[4],p[5]}
+MomentaC={p[1],p[2],p[3],p[4]}
+GramA=Det[Table[Expand[2vec1 vec2],{vec1,Momenta},{vec2,Momenta}]/.mandelstamScalarProducts/.kinematics];
+GramC=Det[Table[Expand[2vec1 vec2],{vec1,MomentaC},{vec2,MomentaC}]/.mandelstamScalarProducts/.kinematics];
+Gram2L=Det[Table[Expand[2vec1 vec2],{vec1,Momenta},{vec2,MomentaC}]/.mandelstamScalarProducts/.kinematics];
+GramA//Variables
+
+
+ExtraFacFromBasis=Gram2L;
+ExtraFacFromBasisN=Expand[ExtraFacFromBasis/.PhaseSpacePoints,Modulus->$P];
 
 
 sqrt1=rootVector[[pos1]]
@@ -173,9 +186,9 @@ sqrt1N=PowerMod[sqrt1/.PhaseSpacePoints,1/2,$P];
 sqrt2N=PowerMod[sqrt2/.PhaseSpacePoints,1/2,$P];
 (*pos=LinearizedEvenPos[[290]]*)
 FitVals=Join[Table[LinearTerm[var][[All,1,pos]],{var,diffInvariants}]];
-Integrands=Table[Integrand=Expand[UniVarReconstructFUNCS[Expand[FitVals[[varpos]]/(sqrt2N/sqrt1N),Modulus->$P],PhaseSpacePoints,tvar,40,40,{},1,1],Modulus->$P];Factor[Integrand[[1]],Modulus->$P],{varpos,1,10}]
+Integrands=Table[Integrand=Expand[UniVarReconstructFUNCS[Expand[FitVals[[varpos]]/(ExtraFacFromBasisN*sqrt2N/sqrt1N),Modulus->$P],PhaseSpacePoints,tvar,40,40,{},1,1],Modulus->$P];Factor[Integrand[[1]],Modulus->$P],{varpos,1,10}]
 NewIntDt=Factor[Expand[Integrands . bvec[[All,2]],Modulus->$P],Modulus->$P]
-NewIntDt=NewIntDt*(root[sqrt2]/root[sqrt1])/.root[1]->1/.SliceTpoint/.root[x_]:>root[Factor[x,Modulus->$P]]
+NewIntDt=NewIntDt*(root[sqrt2]/root[sqrt1])/.root[GramC]:>1/root[GramA]/.root[1]->1/.SliceTpoint/.root[x_]:>root[Factor[x,Modulus->$P]]
 
 
 (* ::Section:: *)
@@ -203,7 +216,27 @@ TestD=Collect[Denominator[LogArg],_root,Factor,Modulus->$P]
 OddLetterFactored=Factor[Expand[TestN*TestD,Modulus->$P]/.root[x_]^2:>x,Modulus->$P]
 
 
-(* ::Subsection::Closed:: *)
+Test=Factor[Expand[Integrands[[1]],Modulus->$P],Modulus->$P]
+Test//Denominator
+
+
+SolveFactorPowers[Numerator[Test],ELSclice]
+sol=SolveFactorPowers[Denominator[Test],ELSclice]
+
+
+Deno=SimplifyOnVarietyFactoredBest[Times@@Power[EvenLetterCandidates,sol["exponents"][[All,2]]/.n[x_]:>0]]
+
+
+Factor[Deno/.SliceTpoint,Modulus->$P]
+
+
+EvenLetterCandidates=DeleteDuplicates[Join[EvenLetterCandidates,PrevReco[[All,2]],PrevReco[[All,3]]]];
+ELSclice=Factor[EvenLetterCandidates/.SliceTpoint,Modulus->$P];
+ELSclice//Length
+EvenLetterCandidates//Length
+
+
+(* ::Subsection:: *)
 (*Get Letters*)
 
 
@@ -250,6 +283,9 @@ ELSclice
 (*Factor*)
 
 
+OddLetterFactored
+
+
 rootsSlice=Times@@DeleteDuplicates[Cases[NewIntDt,_root,Infinity]]
 Test=Factor[Coefficient[TestN,rootsSlice],Modulus->$P]
 Test2=Factor[TestN/.root[x_]:>0,Modulus->$P]
@@ -260,6 +296,21 @@ FactorsOdd=Times@@Map[CheckLetterFactor[Test2,#]&,Range[Length[EvenLetterCandida
 FactorsOdd=Times@@Map[CheckLetterFactor[OddLetterFactored,#]&,Range[Length[EvenLetterCandidates]]]
 
 Factor[OddLetterFactored/FactorsOdd/.Fac[n_]:>ELSclice[[n]],Modulus->$P]
+
+
+SolveFactorPowers[Test,ELSclice]
+
+
+pows=SolveFactorPowers[Test2,ELSclice]["exponents"][[All,2]]
+
+
+pows=SolveFactorPowers[OddLetterFactored,ELSclice]["exponents"][[All,2]]
+
+
+SimplifyOnVarietyFactoredBest[Times@@Power[EvenLetterCandidates,pows]]
+
+
+Get[HomeDir<>"/4DBasis/FactorAlphabetSolver.wl"]
 
 
 PrevReco2[[86]]
@@ -306,6 +357,8 @@ Factor[RecoFac/.SliceTpoint,Modulus->$P]
 
 
 =
+
+
 
 
 
@@ -514,3 +567,19 @@ aFull
 
 
 2147483643//RationalReconstruct
+
+
+(* ::Section:: *)
+(*More Debug*)
+
+
+Test=Numerator[ExpandDenominator[ExpandNumerator[(a[1]+b[1]r[1])/(a[1]-b[1]r[1]) (a[2]+b[2]r[1])/(a[2]-b[2]r[1])]]/.r[1]^2:>r2]
+
+
+Collect[Test,r[1]]/.{b[2]->1,b[1]->1}
+
+
+20*800
+
+
+

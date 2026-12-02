@@ -178,8 +178,8 @@ PrevReco2[[1]]
 PrevReco[[1]]
 
 
-pos1=14;
-pos2=1;
+pos1=27;
+pos2=25;
 linpos=GetLinPos[pos1,pos2,95];
 posInSolve=First[Flatten[Position[PrevReco,{pos1,pos2}]]];
 
@@ -393,6 +393,10 @@ Export[CurrentDir<>"OddLettersInd.txt",IndependentOddLetters]
 (*Cleaning Letters:*)
 
 
+DLogFits=ReadList[CurrentDir<>"DLogFits-OddLetters.txt"]
+Fails=DLogFits[[Position[DLogFits,$Failed][[All,1]],1]]
+
+
 DLogFitsS=Delete[DLogFits,Position[DLogFits,$Failed][[All,1]]/.n_Integer:>{n}]
 
 
@@ -425,6 +429,10 @@ LinDeps=Table[Rech[[All,q]] . Table[Ent[i],{i,1,Length[MatSpace]}],{q,1,Length[M
 basis=SameRootFacPos[[pivotCols]]//EchoFunction[Length]
 LinDeps=LinDeps/.Ent[n_]:>Ent[SameRootFacPos[[pivotCols]][[n]]];
 TODOS=Complement[basis,DLogFitsS[[All,1]]]//EchoFunction[Length]
+
+
+Position[LinDeps,{93,75}]
+LinDeps[[457;;]]
 
 
 TODOS=Complement[basis,DLogFitsS[[All,1]]]//EchoFunction[Length]
@@ -484,3 +492,29 @@ PrevReco2[[113]]
 
 
 
+FrobeniusSolve[ConstantArray[1,10],4]//Length
+
+
+Position[DLogFits,{75,76}]
+Position[DLogFits,{76,75}]
+
+
+DLogFits[[231]]
+Position[DLogFits[[231]],3]
+Position[DLogFits[[254]],1/4]
+
+
+IndependentOddLetters=ReadList[CurrentDir<>"OddLettersInd.txt"]
+
+
+Expand[IndependentOddLetters[[60]]/.PhaseSpacePoints[[1]]/.root[x_]:>PowerMod[x,1/2,$P],Modulus->$P]
+
+
+PhaseSpacePoints[[1]]
+
+
+DeleteDuplicates[Cases[IndependentOddLetters[[91]],_root,Infinity]]
+DeleteDuplicates[Cases[IndependentOddLetters[[60]],_root,Infinity]]
+
+
+IndependentOddLetters[[60]]

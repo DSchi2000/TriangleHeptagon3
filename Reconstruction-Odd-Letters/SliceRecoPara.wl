@@ -110,6 +110,19 @@ PrevReco=SortBy[Join[PrevReco1,PrevReco2],First];
 OddPos=PrevReco[[DeleteDuplicates[Position[PrevReco,$Failed][[All,1]]]]][[All,1]]
 
 
+Get[FileNameJoin[{HomeDir,"files/HexaBoxModules.m"}]];
+Momenta={p[1],p[3],p[4],p[5]}
+MomentaC={p[1],p[2],p[3],p[4]}
+GramA=Det[Table[Expand[2vec1 vec2],{vec1,Momenta},{vec2,Momenta}]/.mandelstamScalarProducts/.kinematics];
+GramC=Det[Table[Expand[2vec1 vec2],{vec1,MomentaC},{vec2,MomentaC}]/.mandelstamScalarProducts/.kinematics];
+Gram2L=Det[Table[Expand[2vec1 vec2],{vec1,Momenta},{vec2,MomentaC}]/.mandelstamScalarProducts/.kinematics];
+GramA//Variables
+
+
+ExtraFacFromBasis=Factor[Gram2L/.KinematicRulesBackWards]
+ExtraFacFromBasisN=Expand[ExtraFacFromBasis/.phasespacepointsPara,Modulus->$P];
+
+
 (* ::Subsection:: *)
 (*Reco*)
 
@@ -118,8 +131,8 @@ Transpose[FitVals]
 
 
 Get[ToString[StringJoin[HomeDir,"/files/ExtraRecoModules.m"]]];
-pos1=58;
-pos2=37;
+pos1=93;
+pos2=75;
 sqrt1=rootVector[[pos1]]
 sqrt2=rootVector[[pos2]]
 pos=GetLinPos[pos1,pos2,95];
@@ -132,6 +145,10 @@ FitValsPara=Table[ConvertDF[FitVals[[i]],phasespacepointsPara[[i]]],{i,1,Length[
 Integrands=Table[Integrand=Expand[UniVarReconstructFUNCS[Expand[FitValsPara[[All,varpos]]/(sqrt2N/sqrt1N),Modulus->$P],phasespacepointsPara,tvar,24,24,{},1,1],Modulus->$P];Factor[Integrand[[1]],Modulus->$P],{varpos,1,9}]
 NewIntDt=Factor[Expand[Integrands . bvec[[All,2]],Modulus->$P],Modulus->$P]
 NewIntDt=NewIntDt*(root[sqrt2]/root[sqrt1])/.root[1]->1/.SliceTpoint/.root[x_]:>root[Factor[x,Modulus->$P]]
+
+
+NewIntDt
+Factor[ExtraFacFromBasis/.SliceTpoint,Modulus->$P]
 
 
 PhaseSpacePoints//Length
@@ -209,9 +226,12 @@ Test2=Factor[TestN/.root[x_]:>0,Modulus->$P]
 
 (*FactorsOdd=Times@@Map[CheckLetterFactor[Test,#]&,Range[191]]*)
 FactorsOdd=Times@@Map[CheckLetterFactor[Test,#]&,Range[Length[EvenLetterCandidates]]]
+Factor[Test/FactorsOdd/.Fac[n_]:>ELSclice[[n]],Modulus->$P]
 (*FactorsOdd=Times@@Map[CheckLetterFactor[Test2,#]&,Range[Length[EvenLetterCandidates]]]*)
 
-Factor[Test/FactorsOdd/.Fac[n_]:>ELSclice[[n]],Modulus->$P]
+
+FactorsOdd=Times@@Map[CheckLetterFactor[OddLetterFactored,#]&,Range[Length[EvenLetterCandidates]]]
+Factor[OddLetterFactored/FactorsOdd/.Fac[n_]:>ELSclice[[n]],Modulus->$P]
 
 
 FactorsOdd=Times@@Map[CheckLetterFactor[OddLetterFactored,#]&,Range[191]]
