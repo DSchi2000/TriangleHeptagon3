@@ -296,3 +296,24 @@ FullSimplify
 
 
 SimplifyOnVarietyFactoredBest[Factor[Test/.KinematicRulesBackWards]/.KinematicRulesForward]
+
+
+pttest={mt2->1207046168,s12->229410931,s123->2020360180,s16->1876173142,s23->1935145450,s234->1682325046,s34->1925153703,s345->454221677,s45->762351975,s56->1836719896}
+
+
+Expand[OddLetters[[1]]/.pttest/.root[x_]:>PowerMod[x,1/2,$P],Modulus->$P]
+
+
+OddLetters[[1]]
+
+
+
+
+
+ttbbFamilyDlog["OddLetters"][[211]]
+
+
+ttbbFamilyDlog["OddMatrices"][[211]]
+
+
+Position[ttbbFamilyDlog["OddMatrices"],{182,183}]

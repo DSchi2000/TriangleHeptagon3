@@ -4,20 +4,20 @@
 (*Settings*)
 
 
-NSamples=200;
+NSamples=1200;
 AuxVar=s16;
 $P=2^31-1;
 (*OutPutPath="Samples-1";*)
-OutPutPath="UnivariateSlice-3";
-SliceVar=s16;
-NParrallel=50;
-KIRACores=50;
+OutPutPath="Slice-mt2-UVAR";
+SliceVar=mt2;
+NParrallel=20;
+KIRACores=20;
 EpsRecoLenth=1;
 MaxCutInts=Range[95];
 reset=True;
 printOut=True;
 AllSectors=True;
-SampleMode="UVar"; (*Slice,UVar,Full*)
+SampleMode="Custom"; (*Slice,UVar,Full,Custom*)
 SubdVars={mt2,s12,s123,s23,s234,s34,s345,s45,s56};
 DoExtraRelations=True;
 

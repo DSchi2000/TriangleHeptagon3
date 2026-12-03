@@ -497,6 +497,7 @@ AnsatzNumerator=Sum[fac[j]Product[vars[[i]]^AnsatzPowersNumi[[j,i]],{i,1,Length[
 AnsatzDenominator=Sum[fac[j+Length[AnsatzNumerator]]Product[vars[[i]]^AnsatzPowersDeno[[j,i]],{i,1,Length[vars]}],{j,1,Length[AnsatzPowersDeno]}];
 Ansatz=AnsatzNumerator/AnsatzDenominator;
 Facs=Sort[Cases[Ansatz,_fac,Infinity]];
+Length[Facs]//Echo;
 If[ Length[Facs]>Length[fitvec],Print[ToString[StringForm["Not enough Samples for Ansatz. `` pts required",Length[Facs]]],Return[-1]]];
 
 PhaseSpacePointsRTS=Map[Table[root[roots[[sqn]]]/.#,{sqn,1,Length[roots]}]&,phaseSpacePoints]//.root[x_]:>Expand[x,$P];

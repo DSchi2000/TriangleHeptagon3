@@ -40,7 +40,7 @@ LinearTerm[usedvars[[i]]]=ReadList[FileNameJoin[{HomeDir,ToString[StringForm["``
 
 
 
-
+rttoN={root[x_]:>PowerMod[x,1/2,$P]};
 
 
 
@@ -175,6 +175,21 @@ Gram2L=Det[Table[Expand[2vec1 vec2],{vec1,Momenta},{vec2,MomentaC}]/.mandelstamS
 GramA//Variables
 
 
+var=mt2;
+EqnConstFull=Sum[D[G6,var] ds[var],{var,diffInvariants}];
+diffauxvar=First[Solve[EqnConstFull==0,ds[s16]]];
+sixpointdiff=Coefficient[diffauxvar[[1,2]],ds[var]];
+diff1=Expand[1/4 D[Log[TargetLetter],var]/.Derivative[1][root][x_]:>root[x]/(2x)/.PhaseSpacePoints/.rttoN,Modulus->$P];
+diff2=Expand[1/4 sixpointdiff D[Log[TargetLetter],s16]/.Derivative[1][root][x_]:>root[x]/(2x)/.PhaseSpacePoints/.rttoN,Modulus->$P];
+diff=Expand[diff1+diff2,Modulus->$P];
+
+
+
+
+
+
+
+
 ExtraFacFromBasis=Gram2L;
 ExtraFacFromBasisN=Expand[ExtraFacFromBasis/.PhaseSpacePoints,Modulus->$P];
 
@@ -186,9 +201,47 @@ sqrt1N=PowerMod[sqrt1/.PhaseSpacePoints,1/2,$P];
 sqrt2N=PowerMod[sqrt2/.PhaseSpacePoints,1/2,$P];
 (*pos=LinearizedEvenPos[[290]]*)
 FitVals=Join[Table[LinearTerm[var][[All,1,pos]],{var,diffInvariants}]];
-Integrands=Table[Integrand=Expand[UniVarReconstructFUNCS[Expand[FitVals[[varpos]]/(ExtraFacFromBasisN*sqrt2N/sqrt1N),Modulus->$P],PhaseSpacePoints,tvar,40,40,{},1,1],Modulus->$P];Factor[Integrand[[1]],Modulus->$P],{varpos,1,10}]
-NewIntDt=Factor[Expand[Integrands . bvec[[All,2]],Modulus->$P],Modulus->$P]
-NewIntDt=NewIntDt*(root[sqrt2]/root[sqrt1])/.root[GramC]:>1/root[GramA]/.root[1]->1/.SliceTpoint/.root[x_]:>root[Factor[x,Modulus->$P]]
+Fitvec=FitVals[[1]];
+(*Fitvec=Expand[Fitvec-diff,Modulus->$P];*)
+Integrands=Table[Integrand=Expand[UniVarReconstructFUNCS[Expand[Fitvec/(ExtraFacFromBasisN*sqrt2N/sqrt1N),Modulus->$P],PhaseSpacePoints,tvar,40,40,{},1,1],Modulus->$P];Factor[Integrand[[1]],Modulus->$P],{varpos,1,1}]
+(*Integrands=Table[Integrand=Expand[UniVarReconstructFUNCS[Expand[FitVals[[varpos]]/(ExtraFacFromBasisN*sqrt2N/sqrt1N),Modulus->$P],PhaseSpacePoints,tvar,40,40,{},1,1],Modulus->$P];Factor[Integrand[[1]],Modulus->$P],{varpos,1,10}]*)
+(*NewIntDt=Factor[Expand[Integrands . bvec[[All,2]],Modulus->$P],Modulus->$P]*)
+(*NewIntDt=Factor[Expand[Integrands . bvec[[All,2]],Modulus->$P],Modulus->$P](root[sqrt2]/root[sqrt1])
+NewIntDt=Factor[NewIntDt/.root[GramC]:>(1/root[GramA])/.root[1]->1/.SliceTpoint/.root[x_]:>root[Factor[x,Modulus->$P]],Modulus->$P]*)
+Expand[Integrands[[1]],Modulus->$P]
+
+
+
+
+
+IntegrandNR=Factor[Expand[Integrands[[1]],Modulus->$P],Modulus->$P]
+
+
+Factor[sqrt1/.SliceTpoint,Modulus->$P]
+Factor[sqrt2/.SliceTpoint,Modulus->$P]
+
+
+Get[HomeDir<>"/4DBasis/FactorAlphabetSolver.wl"]
+EvenLetterCandidates=DeleteDuplicates[Join[EvenLetterCandidates,PrevReco[[All,2]],PrevReco[[All,4]]]]/.root[x_]:>x;
+ELSclice=Factor[EvenLetterCandidates/.SliceTpoint,Modulus->$P];
+ELSclice//Length
+EvenLetterCandidates//Length
+
+
+sol=SolveFactorPowers[Denominator[IntegrandNR],ELSclice];
+
+
+Position[sol["exponents"]/.n[x_]:>0,1]
+
+
+EvenLetterCandidates[[375]]
+
+
+Factor[EvenLetterCandidates[[67]]/.SliceTpoint,Modulus->$P]
+Factor[EvenLetterCandidates[[375]] /.SliceTpoint,Modulus->$P]
+
+
+Denominator[IntegrandNR]
 
 
 (* ::Section:: *)
@@ -230,10 +283,13 @@ Deno=SimplifyOnVarietyFactoredBest[Times@@Power[EvenLetterCandidates,sol["expone
 Factor[Deno/.SliceTpoint,Modulus->$P]
 
 
-EvenLetterCandidates=DeleteDuplicates[Join[EvenLetterCandidates,PrevReco[[All,2]],PrevReco[[All,3]]]];
+EvenLetterCandidates=DeleteDuplicates[Join[EvenLetterCandidates,PrevReco[[All,2]],PrevReco[[All,3]],PrevReco[[All,4]]]]/.root[x_]:>x;
 ELSclice=Factor[EvenLetterCandidates/.SliceTpoint,Modulus->$P];
 ELSclice//Length
 EvenLetterCandidates//Length
+
+
+
 
 
 (* ::Subsection:: *)
@@ -357,6 +413,8 @@ Factor[RecoFac/.SliceTpoint,Modulus->$P]
 
 
 =
+
+
 
 
 
@@ -504,7 +562,7 @@ DeleteDuplicates[ABReco[[DeleteDuplicates[Position[ABReco,$Failed][[All,1]]]]][[
 ABReco[[All,2]]
 
 
-(* ::Section::Closed:: *)
+(* ::Section:: *)
 (*Debug*)
 
 
@@ -569,17 +627,112 @@ aFull
 2147483643//RationalReconstruct
 
 
-(* ::Section:: *)
+(* ::Section::Closed:: *)
 (*More Debug*)
 
 
-Test=Numerator[ExpandDenominator[ExpandNumerator[(a[1]+b[1]r[1])/(a[1]-b[1]r[1]) (a[2]+b[2]r[1])/(a[2]-b[2]r[1])]]/.r[1]^2:>r2]
+NewIntDt
+Dlog
 
 
-Collect[Test,r[1]]/.{b[2]->1,b[1]->1}
+rational=1/4
 
 
-20*800
+IndependentOddLetters=ReadList[HomeDir<>"/FitLetters/OddLettersInd.txt"];
+Get[HomeDir<>"/4DBasis/Parametrization.m"];
+Get[HomeDir<>"/SetUp/RunSimplifyOnGram.wls"]
+TargetLetter=IndependentOddLetters[[60]];
+(*TargetLetterNew=Collect[TargetLetter/.root[GramC]:>(-Gram2LD root[GramD]/GramD),_root]/.root[x_]:>root[Expand[x]];*)
+TargetLetterNew=Collect[TargetLetter/.root[GramC]:>(-Gram2L root[GramA]/GramA),_root]/.root[x_]:>root[Expand[x]];
 
 
+Expand[TargetLetter/.PhaseSpacePoints[[1]]/.rttoN,Modulus->$P]
+Expand[TargetLetterNew/.PhaseSpacePoints[[1]]/.rttoN,Modulus->$P]
+Expand[TESTLETETERS/.PhaseSpacePoints[[1]]/.rttoN,Modulus->$P]
+
+
+
+A=Factor[Collect[Numerator[Together[TargetLetterNew]],_root,Factor]/.root[x_]:>0]
+
+
+
+
+
+B=Factor[Expand[Collect[Numerator[Together[TargetLetterNew]],_root,Factor]-A]/.root[x_]:>1]
+
+
+SimplifyOnVarietyFactoredBest[Factor[Factor[A/B/.KinematicRulesBackWards]/.KinematicRulesForward]]
+
+
+Momenta={p[1],p[2],p[3]+p[4],p[5]}
+GramD=Expand[Det[Table[Expand[2vec1 vec2],{vec1,Momenta},{vec2,Momenta}]/.mandelstamScalarProducts/.kinematics]]
+Gram2LD=Det[Table[Expand[2vec1 vec2],{vec1,Momenta},{vec2,MomentaC}]/.mandelstamScalarProducts/.kinematics];
+GramA//Variables
+
+
+(* ::Subsection:: *)
+(*Test*)
+
+
+TESTLETETERS=(mt2^2 s12 s234-2 mt2 s12^2 s234-mt2 s12 s16 s234+mt2^2 s234^2-mt2 s12 s234^2-mt2^2 s12 s34+2 mt2 s12 s16 s34-s12 s16^2 s34-2 mt2^2 s234 s34+3 mt2 s12 s234 s34+2 mt2 s16 s234 s34+s12 s16 s234 s34+mt2^2 s34^2-2 mt2 s16 s34^2+s16^2 s34^2-mt2 s12 s234 s345+s12 s16 s234 s345-2 mt2 s234^2 s345-s12 s234^2 s345+2 mt2 s234 s34 s345-2 s16 s234 s34 s345+s234^2 s345^2+mt2^2 s12 s56-mt2 s12 s16 s56-mt2^2 s234 s56+mt2 s12 s234 s56-mt2 s16 s234 s56+mt2^2 s34 s56-2 mt2 s12 s34 s56-2 s12 s16 s34 s56-s16^2 s34 s56-mt2 s12 s345 s56+s12 s16 s345 s56+3 mt2 s234 s345 s56+s12 s234 s345 s56+s16 s234 s345 s56-2 mt2 s34 s345 s56+2 s16 s34 s345 s56-2 s234 s345^2 s56+mt2 s16 s56^2-mt2 s345 s56^2-s16 s345 s56^2+s345^2 s56^2-root[mt2^2 s234^2-2 mt2^2 s234 s34+4 mt2 s12 s234 s34+2 mt2 s16 s234 s34+mt2^2 s34^2-2 mt2 s16 s34^2+s16^2 s34^2-2 mt2 s234^2 s345+2 mt2 s234 s34 s345-2 s16 s234 s34 s345+s234^2 s345^2-2 mt2^2 s234 s56+2 mt2^2 s34 s56-4 mt2 s12 s34 s56-2 mt2 s16 s34 s56+4 mt2 s234 s345 s56-2 mt2 s34 s345 s56+2 s16 s34 s345 s56-2 s234 s345^2 s56+mt2^2 s56^2-2 mt2 s345 s56^2+s345^2 s56^2] root[mt2^2 s12^2-2 mt2 s12^2 s16+s12^2 s16^2+2 mt2^2 s12 s234-2 mt2 s12^2 s234-2 mt2 s12 s16 s234-2 s12^2 s16 s234+mt2^2 s234^2-2 mt2 s12 s234^2+s12^2 s234^2-2 mt2^2 s12 s34+4 mt2 s12 s16 s34-2 s12 s16^2 s34-2 mt2^2 s234 s34+2 mt2 s12 s234 s34+2 mt2 s16 s234 s34+2 s12 s16 s234 s34+mt2^2 s34^2-2 mt2 s16 s34^2+s16^2 s34^2-2 mt2 s12 s234 s345+2 s12 s16 s234 s345-2 mt2 s234^2 s345-2 s12 s234^2 s345+2 mt2 s234 s34 s345-2 s16 s234 s34 s345+s234^2 s345^2+2 mt2 s12 s16 s56-2 s12 s16^2 s56-2 mt2 s16 s234 s56+2 s12 s16 s234 s56+2 mt2 s16 s34 s56-4 s12 s16 s34 s56-2 s16^2 s34 s56-2 mt2 s12 s345 s56+2 s12 s16 s345 s56+2 mt2 s234 s345 s56+2 s12 s234 s345 s56+2 s16 s234 s345 s56-2 mt2 s34 s345 s56+2 s16 s34 s345 s56-2 s234 s345^2 s56+s16^2 s56^2-2 s16 s345 s56^2+s345^2 s56^2])/(mt2^2 s12 s234-2 mt2 s12^2 s234-mt2 s12 s16 s234+mt2^2 s234^2-mt2 s12 s234^2-mt2^2 s12 s34+2 mt2 s12 s16 s34-s12 s16^2 s34-2 mt2^2 s234 s34+3 mt2 s12 s234 s34+2 mt2 s16 s234 s34+s12 s16 s234 s34+mt2^2 s34^2-2 mt2 s16 s34^2+s16^2 s34^2-mt2 s12 s234 s345+s12 s16 s234 s345-2 mt2 s234^2 s345-s12 s234^2 s345+2 mt2 s234 s34 s345-2 s16 s234 s34 s345+s234^2 s345^2+mt2^2 s12 s56-mt2 s12 s16 s56-mt2^2 s234 s56+mt2 s12 s234 s56-mt2 s16 s234 s56+mt2^2 s34 s56-2 mt2 s12 s34 s56-2 s12 s16 s34 s56-s16^2 s34 s56-mt2 s12 s345 s56+s12 s16 s345 s56+3 mt2 s234 s345 s56+s12 s234 s345 s56+s16 s234 s345 s56-2 mt2 s34 s345 s56+2 s16 s34 s345 s56-2 s234 s345^2 s56+mt2 s16 s56^2-mt2 s345 s56^2-s16 s345 s56^2+s345^2 s56^2+root[mt2^2 s234^2-2 mt2^2 s234 s34+4 mt2 s12 s234 s34+2 mt2 s16 s234 s34+mt2^2 s34^2-2 mt2 s16 s34^2+s16^2 s34^2-2 mt2 s234^2 s345+2 mt2 s234 s34 s345-2 s16 s234 s34 s345+s234^2 s345^2-2 mt2^2 s234 s56+2 mt2^2 s34 s56-4 mt2 s12 s34 s56-2 mt2 s16 s34 s56+4 mt2 s234 s345 s56-2 mt2 s34 s345 s56+2 s16 s34 s345 s56-2 s234 s345^2 s56+mt2^2 s56^2-2 mt2 s345 s56^2+s345^2 s56^2] root[mt2^2 s12^2-2 mt2 s12^2 s16+s12^2 s16^2+2 mt2^2 s12 s234-2 mt2 s12^2 s234-2 mt2 s12 s16 s234-2 s12^2 s16 s234+mt2^2 s234^2-2 mt2 s12 s234^2+s12^2 s234^2-2 mt2^2 s12 s34+4 mt2 s12 s16 s34-2 s12 s16^2 s34-2 mt2^2 s234 s34+2 mt2 s12 s234 s34+2 mt2 s16 s234 s34+2 s12 s16 s234 s34+mt2^2 s34^2-2 mt2 s16 s34^2+s16^2 s34^2-2 mt2 s12 s234 s345+2 s12 s16 s234 s345-2 mt2 s234^2 s345-2 s12 s234^2 s345+2 mt2 s234 s34 s345-2 s16 s234 s34 s345+s234^2 s345^2+2 mt2 s12 s16 s56-2 s12 s16^2 s56-2 mt2 s16 s234 s56+2 s12 s16 s234 s56+2 mt2 s16 s34 s56-4 s12 s16 s34 s56-2 s16^2 s34 s56-2 mt2 s12 s345 s56+2 s12 s16 s345 s56+2 mt2 s234 s345 s56+2 s12 s234 s345 s56+2 s16 s234 s345 s56-2 mt2 s34 s345 s56+2 s16 s34 s345 s56-2 s234 s345^2 s56+s16^2 s56^2-2 s16 s345 s56^2+s345^2 s56^2])
+
+
+TESTA=-mt2^2 s12 s234+2 mt2 s12^2 s234+mt2 s12 s16 s234-mt2^2 s234^2+mt2 s12 s234^2+mt2^2 s12 s34-2 mt2 s12 s16 s34+s12 s16^2 s34+2 mt2^2 s234 s34-3 mt2 s12 s234 s34-2 mt2 s16 s234 s34-s12 s16 s234 s34-mt2^2 s34^2+2 mt2 s16 s34^2-s16^2 s34^2+mt2 s12 s234 s345-s12 s16 s234 s345+2 mt2 s234^2 s345+s12 s234^2 s345-2 mt2 s234 s34 s345+2 s16 s234 s34 s345-s234^2 s345^2-mt2^2 s12 s56+mt2 s12 s16 s56+mt2^2 s234 s56-mt2 s12 s234 s56+mt2 s16 s234 s56-mt2^2 s34 s56+2 mt2 s12 s34 s56+2 s12 s16 s34 s56+s16^2 s34 s56+mt2 s12 s345 s56-s12 s16 s345 s56-3 mt2 s234 s345 s56-s12 s234 s345 s56-s16 s234 s345 s56+2 mt2 s34 s345 s56-2 s16 s34 s345 s56+2 s234 s345^2 s56-mt2 s16 s56^2+mt2 s345 s56^2+s16 s345 s56^2-s345^2 s56^2;
+
+
+TestD=Factor[ExpandDenominator[ExpandNumerator[D[Log[Factor[TargetLetterNew/.SliceTpoint/.root[x_]:>root[Factor[x,Modulus->$P]],Modulus->$P]],t]/.Derivative[1][root][x_]:>root[x]/(2x),Modulus->$P],Modulus->$P]/.root[x_]^2 :>x,Modulus->$P]
+
+
+TestD=TestD/.root[1457274895 (60794878+t) (1769982288+t) (613512624+865530986 t+t^2)]:>(1457274895 (60794878+t) (1769982288+t) (613512624+865530986 t+t^2))/root[1457274895 (60794878+t) (1769982288+t) (613512624+865530986 t+t^2)]
+
+
+Exponent[Numerator[NewIntDt],t]
+Exponent[Denominator[NewIntDt],t]
+
+
+Test=Factor[-1/2 NewIntDt+1/4 TestD,Modulus->$P]
+Exponent[Numerator[Test],t]
+Exponent[Denominator[Test],t]
+
+
+(* ::Section::Closed:: *)
+(*SebastiansLetters*)
+
+
+Get[HomeDir<>"/FitLetters/ttbb_family_dlog_bare.mx"]
+ttbbFamilyDlog["OddMatrices"][[211,3,2]]
+ttbbFamilyDlog["OddMatrices"][[255,1,2]]
+Position[ttbbFamilyDlog["OddMatrices"],{206,182}]
+Letter1=ttbbFamilyDlog["OddLetters"][[211]]
+Letter2=ttbbFamilyDlog["OddLetters"][[255]]
+PrevReco={Letter1,Letter2}
+
+Monitor[OddLetters=Table[
+aFac=PrevReco[[i,1]];
+bFac=PrevReco[[i,2]];
+rootPart=PrevReco[[i,3]];
+Test=Factor[(aFac+bFac rootPart)/(aFac-bFac rootPart)];
+TestletterN=Numerator[Test];
+TestletterD=Denominator[Test];
+
+TestletterN=Collect[TestletterN,_root,Factor];
+TestletterD=Collect[TestletterD,_root,Factor];
+TestletterN/TestletterD,{i,Range[Length[PrevReco]]}],{i}];
+
+rts=DeleteDuplicates[Cases[PrevReco,_root,Infinity]];
+smRoot=SimplifyOnVarietyFactoredBest[Factor[Factor[rts[[3]]/.root[x_]:>x/.KinematicRulesBackWards]/.KinematicRulesForward]]
+
+
+RootReplsFac=Factor[root[smRoot]/.root[x_^2/y_]:>x/root[y]/.root[GramC]:>(-Gram2LD 1/root[GramD])]
+
+
+RootReplsFac
+
+
+NewTestLetter=OddLetters[[2]]/.rts[[3]]->RootReplsFac;
+TestDNEW=Factor[ExpandDenominator[ExpandNumerator[D[Log[Factor[NewTestLetter/.SliceTpoint/.root[x_]:>root[Factor[x,Modulus->$P]],Modulus->$P]],t]/.Derivative[1][root][x_]:>root[x]/(2x),Modulus->$P],Modulus->$P]/.root[x_]^2 :>x,Modulus->$P]
+
+
+Exponent[Numerator[TestDNEW],t]
+Exponent[Denominator[TestDNEW],t]
 
