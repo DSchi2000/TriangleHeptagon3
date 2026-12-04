@@ -16,149 +16,6 @@ Export[CurrentDir<>"rootsPara.txt",rootsPara]
 PointGeneratorPath=HomeDir<>"/SQRT-Generator";
 
 
-(* ::Section::Closed:: *)
-(*UniVariate-Slice*)
-
-
-NParrallel=10
-NSamples=2;
-PointGeneratorPath=HomeDir<>"/SQRT-Generator";
-Command=PointGeneratorPath<>"/gen_param --roots "<>CurrentDir<>"rootsPara.txt --npoints "<>ToString[NSamples]<>" --out points.txt --threads "<>ToString[NParrallel];
-SetDirectory[CurrentDir];
-Run[Command]
-PTS=Import[CurrentDir<>"/points.txt","Table"];
-PTS = Select[PTS, !StringStartsQ[ToString[#[[1]]], "#"] &][[All,;;-1]];
-
-PTSRPL=Map[Thread[Rule[paravars,#]]&,PTS];
-
-avec=PTSRPL[[1]];
-bvec=PTSRPL[[2]];
-Export["AVECS.txt",{avec,bvec}]
-
-Export["slice_a.txt", {StringRiffle[ToString /@ avec[[All,2]], " "]}, "Lines"];
-Export["slice_b.txt", {StringRiffle[ToString /@ bvec[[All,2]], " "]}, "Lines"];
-
-
-NParrallel=10
-NSamples=50;
-Command=PointGeneratorPath<>"/gen_param --roots "<>CurrentDir<>"rootsPara.txt --npoints "<>ToString[NSamples]<>" --slice slice_a.txt slice_b.txt"<>" --out points.txt --threads "<>ToString[NParrallel];
-Run[Command];
-
-PTS=Import[CurrentDir<>"/points.txt","Table"];
-PTS = Select[PTS, !StringStartsQ[ToString[#[[1]]], "#"] &][[All,;;-1]];
-
-PTSRPL=Map[Thread[Rule[paravars,#]]&,PTS[[All,;;-2]]];
-tvars=Map[Thread[Rule[{tvar},#]]&,PTS[[All,-1]]];
-OutPutPath="Samples";
-(*tpointlist=ParallelTable[ GetTouple[EpsRecoLenth,PTSRPL[[i]]],{i,1,NSamples}];*)
-Export[ToString[StringForm["``/``/tvars.txt",CurrentDir,OutPutPath]],tvars];
-
-
-mandpoints=Map[ConvertPointToMands[#]&,PTSRPL];
-mandpoints=Map[Join[{d->RandomInteger[$P]},#]&,mandpoints];
-
-
-G6=Get[HomeDir<>"/SetUp/SixPointGram.txt"];
-Expand[G6/.mandpoints,Modulus->$P]
-
-
-Export[ToString[StringForm["``/``/CustomPoints.txt",CurrentDir,OutPutPath]],mandpoints];
-
-
-
-
-
-mandpoints[[1]]
-
-
-(* ::Section::Closed:: *)
-(*Bivariate Slice*)
-
-
-NParrallel=10
-NSamples=2;
-PointGeneratorPath=HomeDir<>"/SQRT-Generator";
-Command=PointGeneratorPath<>"/gen_param --roots "<>CurrentDir<>"rootsPara.txt --npoints "<>ToString[NSamples]<>" --out points.txt --threads "<>ToString[NParrallel];
-SetDirectory[CurrentDir];
-Run[Command]
-PTS=Import[CurrentDir<>"/points.txt","Table"];
-PTS = Select[PTS, !StringStartsQ[ToString[#[[1]]], "#"] &][[All,;;-1]];
-
-PTSRPL=Map[Thread[Rule[paravars,#]]&,PTS];
-
-avec=PTSRPL[[1]];
-bvec=PTSRPL[[2]];
-bvec[[Range[6],2]]=ConstantArray[0,6];
-cvec=PTSRPL[[2]];
-cvec[[Range[3]+6,2]]=ConstantArray[0,3];
-Export["BiVariateSliceParameters.txt",{avec,bvec,cvec}]
-
-Export["slice_a.txt", {StringRiffle[ToString /@ avec[[All,2]], " "]}, "Lines"];
-Export["slice_b.txt", {StringRiffle[ToString /@ bvec[[All,2]], " "]}, "Lines"];
-Export["slice_c.txt", {StringRiffle[ToString /@ cvec[[All,2]], " "]}, "Lines"];
-
-
-NParrallel=10
-NSamples=400;
-Command=PointGeneratorPath<>"/gen_param --roots "<>CurrentDir<>"rootsPara.txt --npoints "<>ToString[NSamples]<>" --slice2 slice_a.txt slice_b.txt slice_c.txt"<>" --out points.txt --threads "<>ToString[NParrallel];
-Run[Command];
-
-PTS=Import[CurrentDir<>"/points.txt","Table"];
-PTS = Select[PTS, !StringStartsQ[ToString[#[[1]]], "#"] &][[All,;;-1]];
-
-PTSRPL=Map[Thread[Rule[paravars,#]]&,PTS[[All,;;-3]]];
-tvars=Map[Thread[Rule[{xvar,yvar},#]]&,PTS[[All,-2;;]]];
-OutPutPath="Samples";
-(*tpointlist=ParallelTable[ GetTouple[EpsRecoLenth,PTSRPL[[i]]],{i,1,NSamples}];*)
-Export[ToString[StringForm["``/``/tvars.txt",CurrentDir,OutPutPath]],tvars];
-
-
-mandpoints=Map[ConvertPointToMands[#]&,PTSRPL];
-mandpoints=Map[Join[{d->RandomInteger[$P]},#]&,mandpoints];
-G6=Get[HomeDir<>"/SetUp/SixPointGram.txt"];
-Expand[G6/.mandpoints,Modulus->$P]
-
-
-Export[ToString[StringForm["``/``/CustomPoints.txt",CurrentDir,OutPutPath]],mandpoints];
-
-
-
-
-
-mandpoints[[1]]
-mandpoints[[2]]
-
-
-
-(* ::Section:: *)
-(*FullSamples*)
-
-
-NParrallel=10
-NSamples=10000;
-SetDirectory[CurrentDir];
-Command=PointGeneratorPath<>"/gen_param --roots "<>CurrentDir<>"rootsPara.txt --npoints "<>ToString[NSamples]<>" --out points.txt --threads "<>ToString[NParrallel];
-Run[Command]
-
-PTS=Import[CurrentDir<>"/points.txt","Table"];
-PTS = Select[PTS, !StringStartsQ[ToString[#[[1]]], "#"] &][[All,;;-1]];
-PTSRPL=Map[Thread[Rule[paravars,#]]&,PTS[[All,;;-1]]];
-(*tvars=Map[Thread[Rule[{xvar,yvar},#]]&,PTS[[All,-2;;]]];
-OutPutPath="Samples";
-(*tpointlist=ParallelTable[ GetTouple[EpsRecoLenth,PTSRPL[[i]]],{i,1,NSamples}];*)
-Export[ToString[StringForm["``/``/tvars.txt",CurrentDir,OutPutPath]],tvars];*)
-
-
-mandpoints=Map[ConvertPointToMands[#]&,PTSRPL];
-mandpoints=Map[Join[{d->RandomInteger[$P]},#]&,mandpoints];
-G6=Get[HomeDir<>"/SetUp/SixPointGram.txt"];
-Expand[G6/.mandpoints,Modulus->$P]//DeleteDuplicates
-
-
-OutPutPath="Samples";
-Export[ToString[StringForm["``/``/CustomPoints.txt",CurrentDir,OutPutPath]],mandpoints];
-
-
 (* ::Section:: *)
 (*mt2-Slice-UVAR-Rest*)
 
@@ -193,7 +50,7 @@ Export["slice_a.txt", {StringRiffle[ToString /@ freeVals, " "]}, "Lines"];
 bvec[[SlicePos]]=1;*)
 Export["slice_b.txt", {StringRiffle[ToString /@ freeVals2, " "]}, "Lines"];
 
-NSamples=50
+NSamples=14
 
 Command=PointGeneratorPath<>"/gen_6pt --roots "<>SectorDir<>"/Roots.txt --gram "<>PointGeneratorPath<>"/SixPointGram.txt --npoints "<>ToString[NSamples]<>" --auxvar "<>ToString[AuxVar]<>" --slice slice_a.txt slice_b.txt"<>" --out points.txt --threads "<>ToString[NParrallel];
 Print[Command];
@@ -204,7 +61,8 @@ PTS = Select[PTS, !StringStartsQ[ToString[#[[1]]], "#"] &][[All,;;-1]];
 
 PTSRPL=Map[Thread[Rule[invariants,#]]&,PTS[[All,;;-2]]];
 tvars=Map[Thread[Rule[{tvar},#]]&,PTS[[All,-1]]];
-
+Export[CurrentDir<>"Samples/Slice-mt2-UVAR-3/tvars.txt",tvars]
+Export[CurrentDir<>"Samples/Slice-mt2-UVAR-3/ABVecs.txt",{aVec,bVec}]
 
 
 Monitor[Points=Table[
@@ -236,3 +94,24 @@ Expand[G6/.mandpoints,Modulus->$P]//DeleteDuplicates
 
 OutPutPath="Samples";
 Export[ToString[StringForm["``/``/CustomPoints.txt",CurrentDir,OutPutPath]],mandpoints];
+
+
+mandpoints//Length
+
+
+(* ::Section:: *)
+(*Samples-mt2-Slice-Full*)
+
+
+invariants = {d, mt2, s12, s123, s16, s23, s234, s34, s345, s45, s56};
+SetDirectory[CurrentDir];
+AuxVar=s16;
+NParrallel=20;
+
+NSamples=1716;
+Command=PointGeneratorPath<>"/gen_6pt --roots "<>SectorDir<>"/Roots.txt --gram "<>PointGeneratorPath<>"/SixPointGram.txt --npoints "<>ToString[NSamples]<>" --auxvar "<>ToString[AuxVar]<>" --out points.txt --threads "<>ToString[NParrallel];
+Run[Command]
+PTS=Import[CurrentDir<>"points.txt","Table"];
+PTS = Select[PTS, !StringStartsQ[ToString[#[[1]]], "#"] &][[All,;;-1]];
+
+PTSRPL=Map[Thread[Rule[invariants,#]]&,PTS];
