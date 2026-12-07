@@ -134,7 +134,8 @@ files=FileNames["DLog*.txt", HomeDir<>"/Reconstruction-Odd-Letters/HandRecoLette
 PrevReco4=Map[ReadList[#]&,files];
 
 
-LaunchKernels[5]
+CloseKernels[];
+LaunchKernels[20];
 
 
 Simplified2=ParallelMap[SimplifyOnVarietyFactored[Factor[#/.KinematicRulesForward]]&,PrevReco3[[All,2]]]
@@ -153,8 +154,8 @@ PrevReco=SortBy[Join[PrevReco1,PrevReco3,PrevReco4],First]
 (*Test one*)
 
 
-pos1=93;
-pos2=75;
+pos1=90;
+pos2=71;
 linpos=GetLinPos[pos1,pos2,95];
 posInSolve=First[Flatten[Position[PrevReco,{pos1,pos2}]]];
 
@@ -179,7 +180,7 @@ Testletter=TestletterN/TestletterD
 (*dlog*)
 
 
-var=s23;
+var=s12;
 EqnConstFull=Sum[D[G6,var] ds[var],{var,diffInvariants}];
 diffauxvar=First[Solve[EqnConstFull==0,ds[s16]]];
 sixpointdiff=Coefficient[diffauxvar[[1,2]],ds[var]];
@@ -191,7 +192,7 @@ Expand[fitvec[[;;10]]/TestVec,Modulus->$P]/.n_Integer:>RationalReconstruct[n]
 
 
 CloseKernels[];
-LaunchKernels[5];
+LaunchKernels[20];
 
 
 (* ::Section:: *)
@@ -263,8 +264,8 @@ Expand[(D[Log[IndependentOddLetters/.tpointCut],var]+sixpointdiff D[Log[Independ
 var=mt2;
 Mats=Table[
 TestMat=NullSpaceMats[var];
-pos1=93;
-pos2=75;
+pos1=90;
+pos2=71;
 linpos=GetLinPos[pos1,pos2,95];
 fitvec=LinearTerm[var][[;;76,1,linpos]];
 MapThread[Append, {TestMat, -fitvec}],{var,DeleteElements[diffInvariants,{s16}]}];
@@ -334,6 +335,22 @@ Expand[fitvec[[;;10]]/TestVec,Modulus->$P]/.n_Integer:>RationalReconstruct[n]
 
 (* ::Subsection:: *)
 (*Export*)
+
+
+usedLetterPos=Flatten[Position[Table[Total[DLogFits[[All,2,i]]^2],{i,1,Length[IndependentOddLetters]}]/.n_/;(n>0):>1,1]]
+Complement[Range[Length[IndependentOddLetters]],usedLetterPos]
+
+(*IndependentOddLetters=IndependentOddLetters[[usedLetterPos]];*)
+
+
+IndependentOddLetters//Length
+
+
+DLogFits[[All,2]]=DLogFits[[All,2,;;-2]]
+
+
+
+DLogFits[[-1]]
 
 
 Export[CurrentDir<>"DLogFits-OddLetters.txt",DLogFits]
