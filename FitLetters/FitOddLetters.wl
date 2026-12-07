@@ -68,7 +68,7 @@ PhaseSpacePoints//Length
 Expand[LinearTerm[s12][[;;20,1,1]]*(PhaseSpacePoints[[;;20,2,2]]),Modulus->$P]
 
 
-(* ::Section:: *)
+(* ::Section::Closed:: *)
 (*Variable Shift Tech*)
 
 
@@ -99,6 +99,8 @@ ChangeAuxVarInDe[s16,s12,DIsij,tpoint]
 (*Load Extras*)
 
 
+Get[HomeDir<>"/4DBasis/Parametrization.m"]
+Get[HomeDir<>"/SetUp/RunSimplifyOnGram.wls"]
 rootVector=Map[Times@@DeleteDuplicates[Cases[#,_root,Infinity]]&,PureIntegrals]/.{}->1/.root[x_]:>x;
 DeFoldMat=Normal[Total[Table[ArrayReshape[LinearTerm[var][[1,1]],{Length[PureIntegrals],Length[PureIntegrals]}],{var,usedvars}]]]/.n_Integer/;(n>0):>1;
 rootVectorN=rootVector/.PhaseSpacePoints[[1]];
@@ -107,14 +109,6 @@ EvenPos=Position[RootRatioMat,1];
 (*LinearizedEvenPos=Map[GetLinPos[#[[1]],#[[2]],95]&,EvenPos]*)
 OddPos=Complement[Position[DeFoldMat,1],EvenPos];
 VarGrid=ReadList[HomeDir<>"/Reconstruction1/VarGrid.txt"];
-
-
-OddPos[[1]]
-
-
-Get[HomeDir<>"/4DBasis/Parametrization.m"]
-Get[HomeDir<>"/SetUp/RunSimplifyOnGram.wls"]
-
 
 
 (* ::Section:: *)
@@ -147,39 +141,20 @@ Simplified2=ParallelMap[SimplifyOnVarietyFactored[Factor[#/.KinematicRulesForwar
 Simplified3=ParallelMap[SimplifyOnVarietyFactored[Factor[#/.KinematicRulesForward]]&,PrevReco3[[All,3]]]
 
 
-Map[LeafCount[#]&,Simplified2]
-Map[LeafCount[#]&,Simplified3]
-
-
-
 BigPos=Flatten[Position[Map[LeafCount[#]&,Simplified2], x_ /; x > 1000]]
 Simplified2Full=ParallelMap[SimplifyOnVarietyFactoredBest[#]&,Simplified2[[BigPos]]]
-
-
 Simplified2[[BigPos]]=Simplified2Full;
-
-
 PrevReco3[[All,2]]=Simplified2;
 PrevReco3[[All,3]]=Simplified3;
 PrevReco=SortBy[Join[PrevReco1,PrevReco3,PrevReco4],First]
-
-
-PrevReco3[[All,1]]
 
 
 (* ::Section:: *)
 (*Test one*)
 
 
-PrevReco2[[All,1]]
-
-
-PrevReco2[[1]]
-PrevReco[[1]]
-
-
-pos1=27;
-pos2=25;
+pos1=93;
+pos2=75;
 linpos=GetLinPos[pos1,pos2,95];
 posInSolve=First[Flatten[Position[PrevReco,{pos1,pos2}]]];
 
@@ -204,7 +179,7 @@ Testletter=TestletterN/TestletterD
 (*dlog*)
 
 
-var=s12;
+var=s23;
 EqnConstFull=Sum[D[G6,var] ds[var],{var,diffInvariants}];
 diffauxvar=First[Solve[EqnConstFull==0,ds[s16]]];
 sixpointdiff=Coefficient[diffauxvar[[1,2]],ds[var]];
@@ -244,9 +219,6 @@ TestletterN/TestletterD,{i,Range[Length[PrevReco]]}],{i}]
 (*Linear Independence*)
 
 
-Length[OddLetters]
-
-
 (*var=mt2;*)
 Monitor[Table[
 sixpointdiff=Coefficient[diffauxvar[[1,2]],ds[var]];
@@ -255,20 +227,6 @@ NullSpaceMats[var]=ParallelTable[
 tpointCut=Delete[PhaseSpacePoints[[i]],Flatten[Map[Position[diffInvariants,#]&,{var,s16}]]/.n_Integer:>{n}];
 tpointFull=PhaseSpacePoints[[i]];
 Expand[(D[Log[OddLetters/.tpointCut],var]+sixpointdiff D[Log[OddLetters],s16])/. {Derivative[1][root][x_]:>root[x]/(2x)}/.tpointFull/.root[n_]:>PowerMod[n,1/2,$P],Modulus->$P],{i,1,370}],{var,DeleteElements[diffInvariants,{s16}]}],{var}];
-
-
-(*NullSpaceMats[mt2]=3*)
-
-
-Expand[NullSpaceMats[s34]-NullSpaceMats[mt2],Modulus->$P]
-
-
-MatrixRank[NullSpaceMat,Modulus->$P]
-rech=RowReduce[NullSpaceMats[mt2],Modulus->$P];
-rech//MatrixPlot
-MatrixRank[NullSpaceMat,Modulus->$P]
-pivotCols = FirstPosition[#, x_ /; x != 0] & /@ rech;
-pivotCols = DeleteCases[pivotCols, _Missing][[All, 1]]
 
 
 ranpt=PhaseSpacePoints[[-1,All,2]]
@@ -305,11 +263,11 @@ Expand[(D[Log[IndependentOddLetters/.tpointCut],var]+sixpointdiff D[Log[Independ
 var=mt2;
 Mats=Table[
 TestMat=NullSpaceMats[var];
-pos1=95;
-pos2=88;
+pos1=93;
+pos2=75;
 linpos=GetLinPos[pos1,pos2,95];
 fitvec=LinearTerm[var][[;;76,1,linpos]];
-MapThread[Append, {TestMat, fitvec}],{var,DeleteElements[diffInvariants,{s16}]}];
+MapThread[Append, {TestMat, -fitvec}],{var,DeleteElements[diffInvariants,{s16}]}];
 nspace=NullSpace[Join@@Mats,Modulus->$P][[1]]/.n_Integer:>RationalReconstruct[n]
 
 
@@ -358,13 +316,6 @@ fit=NullSpace[Mat,Modulus->$P][[1]]/.n_Integer:>RationalReconstruct[n];
 
 Position[DLogFits,$Failed]
 Fails=DLogFits[[Position[DLogFits,$Failed][[All,1]],1]]
-
-
-Position[OddPos,{58,55}]
-TestEntFit=DLogFits[[123]]
-
-
-
 
 
 var=s56;
@@ -518,3 +469,6 @@ DeleteDuplicates[Cases[IndependentOddLetters[[60]],_root,Infinity]]
 
 
 IndependentOddLetters[[60]]
+
+
+OddPos
