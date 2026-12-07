@@ -69,41 +69,6 @@ LinearTerm[mt2]//Length
 PhaseSpacePoints//Length
 
 
-(* ::Subsection::Closed:: *)
-(*Later*)
-
-
-(*(*OutPutPaths={"Reconstruction1/Samples/Full-Samples-10000"};*)
-OutPutPaths={"Reconstruction1/Samples/Slice-mt2-UVAR"};
-SplitLengths={2};
-PhaseSpacePoints={};
-Do[
-phasespacepointsIN=ReadList[FileNameJoin[{HomeDir,ToString[StringForm["``/phasespacepoints.txt",OutPutPaths[[q]]]]}]];
-phasespacepointsIN=phasespacepointsIN[[All,2;;]];
-PhaseSpacePointsIN=Map[Thread[Rule[diffInvariants,#]]&,phasespacepointsIN];
-PhaseSpacePoints=Join[PhaseSpacePoints,PhaseSpacePointsIN]
-,{q,1,Length[OutPutPaths]}]
-
-loadfile=1;
-Do[
-OutPutPath=OutPutPaths[[filepos]];
-Print["Reading From: "<>OutPutPath];
-Monitor[For[q=1,q<=SplitLengths[[filepos]],q++,
-	For[i=1,i<=Length[usedvars],i++,
-	LinearTerm[usedvars[[i]],loadfile]=ReadList[FileNameJoin[{HomeDir,ToString[StringForm["``/LinTerm``_``.txt",OutPutPath,usedvars[[i]],IntegerString[q,10,4]]]}]][[;;-1]];
-	If[q<SplitLengths[[filepos]],LinearTerm[usedvars[[i]],loadfile]=LinearTerm[usedvars[[i]],loadfile][[;;-2]]];
-	];
-loadfile+=1;
-],"Subfile: "<>ToString[q]<>" var: "<>ToString[usedvars[[i]]]];
-,{filepos,1,Length[OutPutPaths]}]
-
-(*PhaseSpacePoints=PhaseSpacePoints[[;;3000]];*)
-Map[LinearTerm[#]=(Join@@Table[LinearTerm[#,q],{q,1,Total[SplitLengths]}]);&,usedvars];
-LinearTerm[s16]=SparseArray[ConstantArray[0,{Length[PhaseSpacePoints],1,Length[PureIntegrals]^2}]];
-LinearTerm[s12]//Length
-PhaseSpacePoints//Length*)
-
-
 (* ::Section:: *)
 (*Find Even Letter Pos*)
 
@@ -251,23 +216,27 @@ FitVals=Map[CoefficientRules[#,vars]&,LettersNums/.root[x_]root[y_]:>rt[1]rt[2]]
 Powers=CoefficientRules[LettersNums[[1]]/.root[x_]root[y_]:>rt[1]rt[2],vars][[All,1]]
 
 
+FitVals[[1]]
+PhaseSpacePointsCut[[1]]
+
+
 PhaseSpacePointsCut=PhaseSpacePoints[[;;;;24]];
 PhaseSpacePointsCut = MapThread[Join[#1, {#2}] &, {PhaseSpacePointsCut, tvarlist}];
 
 
 
 Fitvec=FitVals[[All,6]]
-Arg6=UniVarReconstructFUNCS[Fitvec,PhaseSpacePointsCut,tvar,6,2,{},1,1]
+LetterArgs=Table[UniVarReconstructFUNCS[FitVals[[All,i]],PhaseSpacePointsCut,tvar,6,2,{},1,1][[1]],{i,1,6}]
 
 
-FrobeniusSolve[ConstantArray[1,8],6]//Length
+FrobeniusSolve[ConstantArray[1,8],4]//Length
 
 
 (*Factor[Arg1[[1]],Modulus->$P]
 Factor[Arg2[[1]],Modulus->$P]
 Factor[Arg3[[1]],Modulus->$P]
 Factor[Arg4[[1]],Modulus->$P]*)
-Factor[Arg6[[1]],Modulus->$P]
+Factor[LetterArgs,Modulus->$P]
 
 
 avec=ReadList[HomeDir<>"/"<>OutPutPath<>"/ABVecs.txt"][[1]][[2;;]]
@@ -318,3 +287,9 @@ tvarlist=Flatten[ReadList[FileNameJoin[{HomeDir,ToString[StringForm["``/tvars.tx
 
 
 Export[FileNameJoin[{HomeDir,ToString[StringForm["``/tvars.txt",OutPutPath]]}],tvarlist]
+
+
+
+
+
+(2104692923/1000000000//N)*42

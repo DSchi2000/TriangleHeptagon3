@@ -115,3 +115,37 @@ PTS=Import[CurrentDir<>"points.txt","Table"];
 PTS = Select[PTS, !StringStartsQ[ToString[#[[1]]], "#"] &][[All,;;-1]];
 
 PTSRPL=Map[Thread[Rule[invariants,#]]&,PTS];
+
+
+Monitor[Points=Table[
+tpoint = {d, mt2, s12, s123, s16, s23, s234, s34, s345, s45, s56}/.PTSRPL[[i]];
+freeVals = Delete[tpoint, First[Flatten[Position[invariants,AuxVar]]]]; (* drop s16 *)
+
+SliceVar=mt2;
+Export["slice_a.txt", {StringRiffle[ToString /@ freeVals, " "]}, "Lines"];
+SlicePos=Flatten[Position[DeleteElements[invariants,{AuxVar}],SliceVar]];
+bvec=ConstantArray[0,10];
+bvec[[SlicePos]]=1;
+Export["slice_b.txt", {StringRiffle[ToString /@ bvec, " "]}, "Lines"];
+
+NSamples=24;
+
+Command=PointGeneratorPath<>"/gen_6pt --roots "<>SectorDir<>"/Roots.txt --gram "<>PointGeneratorPath<>"/SixPointGram.txt --npoints "<>ToString[NSamples]<>" --auxvar "<>ToString[AuxVar]<>" --slice slice_a.txt slice_b.txt"<>" --out points.txt --threads "<>ToString[NParrallel];
+(*Print[Command];*)
+Run[Command];
+
+PTS=Import[CurrentDir<>"/points.txt","Table"];
+PTS = Select[PTS, !StringStartsQ[ToString[#[[1]]], "#"] &][[All,;;-1]];
+Map[Thread[Rule[invariants,#]]&,PTS[[All,;;-2]]],{i,1,Length[PTSRPL]}],PTSRPL[[i]]];
+mandpoints=Flatten[Points,1]
+
+
+G6=Get[HomeDir<>"/SetUp/SixPointGram.txt"];
+Expand[G6/.mandpoints,Modulus->$P]//DeleteDuplicates
+
+
+OutPutPath="Samples";
+Export[ToString[StringForm["``/``/CustomPoints.txt",CurrentDir,OutPutPath]],mandpoints];
+
+
+mandpoints//Length

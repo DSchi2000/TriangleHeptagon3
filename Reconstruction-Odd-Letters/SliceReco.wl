@@ -203,11 +203,10 @@ sqrt2N=PowerMod[sqrt2/.PhaseSpacePoints,1/2,$P];
 FitVals=Join[Table[LinearTerm[var][[All,1,pos]],{var,diffInvariants}]];
 Fitvec=FitVals[[1]];
 (*Fitvec=Expand[Fitvec-diff,Modulus->$P];*)
-Integrands=Table[Integrand=Expand[UniVarReconstructFUNCS[Expand[Fitvec/(ExtraFacFromBasisN*sqrt2N/sqrt1N),Modulus->$P],PhaseSpacePoints,tvar,40,40,{},1,1],Modulus->$P];Factor[Integrand[[1]],Modulus->$P],{varpos,1,1}]
-(*Integrands=Table[Integrand=Expand[UniVarReconstructFUNCS[Expand[FitVals[[varpos]]/(ExtraFacFromBasisN*sqrt2N/sqrt1N),Modulus->$P],PhaseSpacePoints,tvar,40,40,{},1,1],Modulus->$P];Factor[Integrand[[1]],Modulus->$P],{varpos,1,10}]*)
-(*NewIntDt=Factor[Expand[Integrands . bvec[[All,2]],Modulus->$P],Modulus->$P]*)
-(*NewIntDt=Factor[Expand[Integrands . bvec[[All,2]],Modulus->$P],Modulus->$P](root[sqrt2]/root[sqrt1])
-NewIntDt=Factor[NewIntDt/.root[GramC]:>(1/root[GramA])/.root[1]->1/.SliceTpoint/.root[x_]:>root[Factor[x,Modulus->$P]],Modulus->$P]*)
+(*Integrands=Table[Integrand=Expand[UniVarReconstructFUNCS[Expand[Fitvec/(ExtraFacFromBasisN*sqrt2N/sqrt1N),Modulus->$P],PhaseSpacePoints,tvar,40,40,{},1,1],Modulus->$P];Factor[Integrand[[1]],Modulus->$P],{varpos,1,10}]*)
+Integrands=Table[Integrand=Expand[UniVarReconstructFUNCS[Expand[FitVals[[varpos]]/(ExtraFacFromBasisN*sqrt2N/sqrt1N),Modulus->$P],PhaseSpacePoints,tvar,40,40,{},1,1],Modulus->$P];Factor[Integrand[[1]],Modulus->$P],{varpos,1,10}]
+NewIntDt=Factor[Expand[Integrands . bvec[[All,2]],Modulus->$P],Modulus->$P](root[sqrt2]/root[sqrt1])
+NewIntDt=Factor[NewIntDt/.root[GramC]:>(1/root[GramA])/.root[1]->1/.SliceTpoint/.root[x_]:>root[Factor[x,Modulus->$P]],Modulus->$P]
 Expand[Integrands[[1]],Modulus->$P]
 
 
@@ -265,16 +264,33 @@ Dlog=Dlog/.Log[x_]:>Log[Factor[x/(x-2(x/.{root[y_]:>0})),Modulus->$P]]
 
 LogArg=First[Cases[{Dlog},_Log,Infinity]]/.Log[x_]:>x;
 TestN=Collect[Numerator[LogArg],_root,Factor,Modulus->$P]
-TestD=Collect[Denominator[LogArg],_root,Factor,Modulus->$P]
+TestD=TestN/.root[x_]root[y_]:>-root[x]root[y];
 OddLetterFactored=Factor[Expand[TestN*TestD,Modulus->$P]/.root[x_]^2:>x,Modulus->$P]
 
 
-Test=Factor[Expand[Integrands[[1]],Modulus->$P],Modulus->$P]
-Test//Denominator
+TestN
 
 
-SolveFactorPowers[Numerator[Test],ELSclice]
-sol=SolveFactorPowers[Denominator[Test],ELSclice]
+A=Expand[1607042278+537438760 t+778128130 t^2+407830438 t^3+836670530 t^4+1551114996 t^5+1911996163 t^6+170532981 t^7+1287200799 t^8/.t->PhaseSpacePoints[[1,-1,2]],Modulus->$P]
+B=Expand[(690897625+1485761455 t+150324982 t^2+95325263 t^3+t^4) /.t->PhaseSpacePoints[[1,-1,2]],Modulus->$P]
+
+
+Expand[A/B,Modulus->$P]
+
+
+FuncyReco=(mt2^2 s12^2 s123 s234-2 mt2^2 s12 s123^2 s234+mt2^2 s123^3 s234+mt2^2 s12 s123 s23 s234-mt2^2 s123^2 s23 s234+mt2^2 s12^2 s123 s34-2 mt2 s12^2 s123^2 s34-mt2^2 s123^3 s34+2 mt2 s12 s123^3 s34-mt2 s12^2 s123 s16 s34+mt2 s123^3 s16 s34-mt2^2 s12^2 s23 s34+2 mt2 s12^2 s123 s23 s34+mt2^2 s123^2 s23 s34-2 mt2 s12 s123^2 s23 s34+mt2 s12^2 s16 s23 s34-mt2 s123^2 s16 s23 s34-mt2 s12^2 s23^2 s34-2 mt2 s12^2 s123 s234 s34+3 mt2 s12 s123^2 s234 s34-mt2 s123^3 s234 s34-mt2 s12^2 s16 s234 s34+mt2 s12 s123 s16 s234 s34-mt2^2 s12 s23 s234 s34+mt2 s12^2 s23 s234 s34-2 mt2 s12 s123 s23 s234 s34+mt2 s123^2 s23 s234 s34-2 mt2^2 s12 s123 s34^2+3 mt2 s12 s123^2 s34^2-mt2 s123^3 s34^2+2 mt2 s12 s123 s16 s34^2-s12 s123^2 s16 s34^2+s123^3 s16 s34^2+2 mt2^2 s12 s23 s34^2-4 mt2 s12 s123 s23 s34^2+mt2 s123^2 s23 s34^2-2 mt2 s12 s16 s23 s34^2-s123^2 s16 s23 s34^2+2 mt2 s12 s23^2 s34^2-mt2^2 s123 s234 s34^2+2 mt2 s12 s123 s234 s34^2-mt2 s123^2 s234 s34^2+mt2 s12 s16 s234 s34^2-s12 s123 s16 s234 s34^2+s123^2 s16 s234 s34^2+mt2^2 s23 s234 s34^2-mt2 s12 s23 s234 s34^2+s12 s123 s23 s234 s34^2+mt2^2 s123 s34^3-mt2 s123^2 s34^3-mt2 s123 s16 s34^3-mt2^2 s23 s34^3+2 mt2 s123 s23 s34^3+mt2 s16 s23 s34^3-mt2 s23^2 s34^3-mt2 s12^2 s123 s234 s345+3 mt2 s12 s123^2 s234 s345-2 mt2 s123^3 s234 s345-2 mt2 s12 s123 s23 s234 s345+2 mt2 s123^2 s23 s234 s345+mt2 s12 s123 s234^2 s345-mt2 s123^2 s234^2 s345-mt2 s12 s123^2 s34 s345+mt2 s123^3 s34 s345+s12 s123^2 s16 s34 s345-s123^3 s16 s34 s345-mt2 s123^2 s23 s34 s345+s123^2 s16 s23 s34 s345-2 mt2 s12 s123 s234 s34 s345+mt2 s123^2 s234 s34 s345+s12 s123^2 s234 s34 s345-s123^3 s234 s34 s345+s12 s123 s16 s234 s34 s345-s123^2 s16 s234 s34 s345+mt2 s12 s23 s234 s34 s345-2 s12 s123 s23 s234 s34 s345+s123^2 s23 s234 s34 s345-mt2 s12 s234^2 s34 s345+s12 s123 s234^2 s34 s345-s123^2 s234^2 s34 s345+mt2 s123 s234 s34^2 s345-mt2 s23 s234 s34^2 s345-s12 s123^2 s234 s345^2+s123^3 s234 s345^2+s12 s123 s23 s234 s345^2-s123^2 s23 s234 s345^2-s12 s123 s234^2 s345^2+s123^2 s234^2 s345^2-mt2 s12^2 s123 s234 s45+mt2 s12 s123^2 s234 s45-mt2 s12 s123 s234^2 s45+mt2 s123^2 s234^2 s45-mt2 s12^2 s123 s34 s45+mt2 s12 s123^2 s34 s45+s12^2 s123 s16 s34 s45-s12 s123^2 s16 s34 s45+mt2 s12^2 s23 s34 s45-s12^2 s16 s23 s34 s45+mt2 s12^2 s234 s34 s45+mt2 s12 s123 s234 s34 s45-2 s12^2 s123 s234 s34 s45-mt2 s123^2 s234 s34 s45+2 s12 s123^2 s234 s34 s45+s12^2 s16 s234 s34 s45-2 s12 s123 s16 s234 s34 s45+s123^2 s16 s234 s34 s45+mt2 s12 s23 s234 s34 s45+s12^2 s23 s234 s34 s45+mt2 s12 s234^2 s34 s45-s12^2 s234^2 s34 s45+s12 s123 s234^2 s34 s45+2 mt2 s12 s123 s34^2 s45-2 s12 s123 s16 s34^2 s45-2 mt2 s12 s23 s34^2 s45+2 s12 s16 s23 s34^2 s45-mt2 s12 s234 s34^2 s45+mt2 s123 s234 s34^2 s45+s12 s123 s234 s34^2 s45-s12 s16 s234 s34^2 s45-mt2 s23 s234 s34^2 s45-s12 s23 s234 s34^2 s45-mt2 s123 s34^3 s45+s123 s16 s34^3 s45+mt2 s23 s34^3 s45-s16 s23 s34^3 s45+s12^2 s123 s234 s345 s45-s12 s123^2 s234 s345 s45+s12 s123 s234^2 s345 s45-s123^2 s234^2 s345 s45+s12 s123 s234 s34 s345 s45-s12 s23 s234 s34 s345 s45+s12 s234^2 s34 s345 s45-s123 s234 s34^2 s345 s45+s23 s234 s34^2 s345 s45-s12^2 s234 s34 s45^2-s12 s234^2 s34 s45^2+s12 s234 s34^2 s45^2-mt2^2 s12^2 s123 s56+2 mt2^2 s12 s123^2 s56-mt2^2 s123^3 s56-mt2^2 s12 s123 s23 s56+mt2^2 s123^2 s23 s56-mt2^2 s12^2 s234 s56+2 mt2^2 s12 s123 s234 s56-mt2^2 s123^2 s234 s56-mt2^2 s12 s23 s234 s56+mt2^2 s123 s23 s234 s56-mt2^2 s12^2 s34 s56+4 mt2 s12^2 s123 s34 s56+mt2^2 s123^2 s34 s56-5 mt2 s12 s123^2 s34 s56+mt2 s123^3 s34 s56+mt2 s12^2 s16 s34 s56+mt2 s12 s123 s16 s34 s56-2 mt2 s123^2 s16 s34 s56+mt2^2 s12 s23 s34 s56-2 mt2 s12^2 s23 s34 s56+3 mt2 s12 s123 s23 s34 s56-mt2 s123^2 s23 s34 s56-2 mt2 s12 s16 s23 s34 s56+2 mt2 s123 s16 s23 s34 s56-mt2^2 s23^2 s34 s56+mt2 s12 s23^2 s34 s56-mt2^2 s12 s234 s34 s56+2 mt2 s12^2 s234 s34 s56+mt2^2 s123 s234 s34 s56-3 mt2 s12 s123 s234 s34 s56+mt2 s123^2 s234 s34 s56+mt2 s12 s16 s234 s34 s56-mt2 s123 s16 s234 s34 s56+mt2 s12 s23 s234 s34 s56-mt2 s123 s23 s234 s34 s56+mt2^2 s12 s34^2 s56-3 mt2 s12 s123 s34^2 s56+2 mt2 s123^2 s34^2 s56-2 mt2 s12 s16 s34^2 s56+mt2 s123 s16 s34^2 s56+s12 s123 s16 s34^2 s56-s123^2 s16 s34^2 s56+mt2 s12 s23 s34^2 s56-2 mt2 s123 s23 s34^2 s56-mt2 s16 s23 s34^2 s56+s12 s16 s23 s34^2 s56+mt2 s23^2 s34^2 s56-s12 s23^2 s34^2 s56+mt2 s12^2 s123 s345 s56-3 mt2 s12 s123^2 s345 s56+2 mt2 s123^3 s345 s56+2 mt2 s12 s123 s23 s345 s56-2 mt2 s123^2 s23 s345 s56+mt2 s12^2 s234 s345 s56-5 mt2 s12 s123 s234 s345 s56+4 mt2 s123^2 s234 s345 s56+2 mt2 s12 s23 s234 s345 s56-2 mt2 s123 s23 s234 s345 s56-mt2 s12 s234^2 s345 s56+mt2 s123 s234^2 s345 s56+2 mt2 s12 s123 s34 s345 s56-mt2 s123^2 s34 s345 s56-s12 s123^2 s34 s345 s56+s123^3 s34 s345 s56-3 s12 s123 s16 s34 s345 s56+3 s123^2 s16 s34 s345 s56+mt2 s12 s23 s34 s345 s56-2 mt2 s123 s23 s34 s345 s56+s12 s123 s23 s34 s345 s56-s123^2 s23 s34 s345 s56-2 s123 s16 s23 s34 s345 s56+2 mt2 s23^2 s34 s345 s56+s12 s23^2 s34 s345 s56+2 mt2 s12 s234 s34 s345 s56-s12 s123 s234 s34 s345 s56+s123^2 s234 s34 s345 s56-s12 s16 s234 s34 s345 s56+s123 s16 s234 s34 s345 s56-mt2 s23 s234 s34 s345 s56+s123 s23 s234 s34 s345 s56-2 mt2 s123 s34^2 s345 s56+s123^2 s34^2 s345 s56+s123 s16 s34^2 s345 s56+2 mt2 s23 s34^2 s345 s56-2 s123 s23 s34^2 s345 s56-s16 s23 s34^2 s345 s56+s23^2 s34^2 s345 s56+s12 s123^2 s345^2 s56-s123^3 s345^2 s56-s12 s123 s23 s345^2 s56+s123^2 s23 s345^2 s56+3 s12 s123 s234 s345^2 s56-3 s123^2 s234 s345^2 s56-s12 s23 s234 s345^2 s56+s123 s23 s234 s345^2 s56+s12 s234^2 s345^2 s56-s123 s234^2 s345^2 s56-s123^2 s34 s345^2 s56+2 s123 s23 s34 s345^2 s56-s23^2 s34 s345^2 s56-s123 s234 s34 s345^2 s56+s23 s234 s34 s345^2 s56+mt2 s12^2 s123 s45 s56-mt2 s12 s123^2 s45 s56+mt2 s12^2 s234 s45 s56+mt2 s12 s123 s234 s45 s56-2 mt2 s123^2 s234 s45 s56+mt2 s12 s234^2 s45 s56-mt2 s123 s234^2 s45 s56+mt2 s12^2 s34 s45 s56-3 mt2 s12 s123 s34 s45 s56+2 s12^2 s123 s34 s45 s56+mt2 s123^2 s34 s45 s56-2 s12 s123^2 s34 s45 s56-s12^2 s16 s34 s45 s56+2 s12 s123 s16 s34 s45 s56-s123^2 s16 s34 s45 s56-mt2 s12 s23 s34 s45 s56+2 s12 s16 s23 s34 s45 s56-mt2 s12 s234 s34 s45 s56+2 s12^2 s234 s34 s45 s56-mt2 s123 s234 s34 s45 s56-2 s12 s123 s234 s34 s45 s56+mt2 s23 s234 s34 s45 s56-s12 s23 s234 s34 s45 s56+mt2 s123 s34^2 s45 s56-2 s12 s123 s34^2 s45 s56+2 s12 s16 s34^2 s45 s56-2 s123 s16 s34^2 s45 s56-mt2 s23 s34^2 s45 s56+2 s12 s23 s34^2 s45 s56+2 s16 s23 s34^2 s45 s56-s12^2 s123 s345 s45 s56+s12 s123^2 s345 s45 s56-s12^2 s234 s345 s45 s56-s12 s123 s234 s345 s45 s56+2 s123^2 s234 s345 s45 s56-s12 s234^2 s345 s45 s56+s123 s234^2 s345 s45 s56+s12 s123 s34 s345 s45 s56-s12 s23 s34 s345 s45 s56-s12 s234 s34 s345 s45 s56+s123 s234 s34 s345 s45 s56-s23 s234 s34 s345 s45 s56+s123 s34^2 s345 s45 s56-s23 s34^2 s345 s45 s56+s12 s234 s34 s45^2 s56-s12 s34^2 s45^2 s56+mt2^2 s12^2 s56^2-2 mt2^2 s12 s123 s56^2+mt2^2 s123^2 s56^2+mt2^2 s12 s23 s56^2-mt2^2 s123 s23 s56^2+mt2^2 s12 s34 s56^2-2 mt2 s12^2 s34 s56^2-mt2^2 s123 s34 s56^2+3 mt2 s12 s123 s34 s56^2-mt2 s123^2 s34 s56^2-mt2 s12 s16 s34 s56^2+mt2 s123 s16 s34 s56^2-mt2 s12 s23 s34 s56^2+mt2 s123 s23 s34 s56^2-mt2 s12^2 s345 s56^2+4 mt2 s12 s123 s345 s56^2-3 mt2 s123^2 s345 s56^2-2 mt2 s12 s23 s345 s56^2+2 mt2 s123 s23 s345 s56^2+2 mt2 s12 s234 s345 s56^2-2 mt2 s123 s234 s345 s56^2-2 mt2 s12 s34 s345 s56^2+mt2 s123 s34 s345 s56^2+s12 s123 s34 s345 s56^2-s123^2 s34 s345 s56^2+2 s12 s16 s34 s345 s56^2-2 s123 s16 s34 s345 s56^2-s12 s23 s34 s345 s56^2+s123 s23 s34 s345 s56^2+s16 s23 s34 s345 s56^2-s23^2 s34 s345 s56^2-2 s12 s123 s345^2 s56^2+2 s123^2 s345^2 s56^2+s12 s23 s345^2 s56^2-s123 s23 s345^2 s56^2-2 s12 s234 s345^2 s56^2+2 s123 s234 s345^2 s56^2+s123 s34 s345^2 s56^2-s23 s34 s345^2 s56^2-mt2 s12^2 s45 s56^2+mt2 s123^2 s45 s56^2-2 mt2 s12 s234 s45 s56^2+2 mt2 s123 s234 s45 s56^2+mt2 s12 s34 s45 s56^2-2 s12^2 s34 s45 s56^2+2 s12 s123 s34 s45 s56^2-s12 s16 s34 s45 s56^2+s123 s16 s34 s45 s56^2-s16 s23 s34 s45 s56^2+s12^2 s345 s45 s56^2-s123^2 s345 s45 s56^2+2 s12 s234 s345 s45 s56^2-2 s123 s234 s345 s45 s56^2-s123 s34 s345 s45 s56^2+s23 s34 s345 s45 s56^2-mt2 s12 s345 s56^3+mt2 s123 s345 s56^3+s12 s345^2 s56^3-s123 s345^2 s56^3+mt2 s12 s45 s56^3-mt2 s123 s45 s56^3-s12 s345 s45 s56^3+s123 s345 s45 s56^3)/(s12 s123-s123^2-s123 s34-s12 s56+s123 s56);
+
+
+Expand[-FuncyReco/.PhaseSpacePoints[[1]],Modulus->$P]
+
+
+Get[HomeDir<>"/4DBasis/FactorAlphabetSolver.wl"]
+sol=SolveFactorPowers[OddLetterFactored,ELSclice]
+
+
+Factor[(690897625+1485761455 t+150324982 t^2+95325263 t^3+t^4) ,Modulus->$P]
+Factor[1607042278+537438760 t+778128130 t^2+407830438 t^3+836670530 t^4+1551114996 t^5+1911996163 t^6+170532981 t^7+1287200799 t^8 ,Modulus->$P]
+
 
 
 Deno=SimplifyOnVarietyFactoredBest[Times@@Power[EvenLetterCandidates,sol["exponents"][[All,2]]/.n[x_]:>0]]
@@ -413,6 +429,8 @@ Factor[RecoFac/.SliceTpoint,Modulus->$P]
 
 
 =
+
+
 
 
 
