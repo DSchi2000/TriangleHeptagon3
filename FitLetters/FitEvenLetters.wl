@@ -294,3 +294,10 @@ pivotCols//Length
 
 
 
+DLogFits=ReadList["/home/dschiebe/Documents/PhD-Files/TriangleHeptagon3/FitLetters/FinishedDLogFitsEven.txt"]
+
+
+DLogFits[[All,2]]=DLogFits[[All,2,;;-2]]
+
+
+DLogFits[[1]]
