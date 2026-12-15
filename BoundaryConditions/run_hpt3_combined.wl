@@ -32,9 +32,9 @@ target = (j[HPT3, Sequence @@ #]) & /@ ints;
 Print["number of target integrals: ", Length[target]];
 
 precision = 15;
-epsorder = 4;
+epsorder = 7;
 
 sol = SolveIntegrals[target, precision, epsorder];
-Put[sol, "/home/dschiebe/PhD_Files/TriangleHeptagon3/BoundaryConditions/AMFlowRun1/sol_hpt3_combined"];
+Put[sol, "/home/dschiebe/PhD_Files/TriangleHeptagon3/BoundaryConditions/AMFlowRun1/sol_hpt3_combined_eps7"];
 Print["DONE"];
 Quit[];

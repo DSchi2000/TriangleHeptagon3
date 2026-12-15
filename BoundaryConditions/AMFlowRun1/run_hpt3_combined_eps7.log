@@ -1,0 +1,1185 @@
+--------------------------------------------------
+AMFlow: package loaded
+Author: Rui-Jun Huang[huangrj2215@pku.edu.cn], Xiao Liu[xiao.liu@ucas.ac.cn] and Yan-Qing Ma[yqma@pku.edu.cn]
+Current version: 2.0
+Release date: 10-July-2026
+--------------------------------------------------
+SetAMFOptions -> {AMFMode -> {Prescription, Mass, Propagator}, EndingScheme -> {Tradition, Cutkosky, SingleMass, Trivial}, D0 -> 4, WorkingPre -> 100, ExtraWorkingPre -> 0, ChopPre -> 20, XOrder -> 100, ExtraXOrder -> 30, LearnXOrder -> -1, TestXOrder -> 5, RationalizePre -> 100, RunLength -> 1000, UseCache -> False, SkipReduction -> False, RefineBasis -> False, DESolver -> CPP, CacheName -> cache, SplitTarget -> True, RecursionMode -> AMF, DebugMode -> False, FTMode -> {Linear, Branch, All}}
+SetReductionOptions -> {IBPReducer -> FiniteFlow+LiteRed, BlackBoxRank -> 3, BlackBoxDot -> 0, ComplexMode -> True, DeleteBlackBoxDirectory -> False}
+CheckDep: dependencies of current reducer:
+FiniteFlow.m -> False
+fflowmlink.so or fflowmlink.dylib -> False
+LiteIBP.m -> False
+LiteRed.m -> False
+SetReducerOptions -> {MaxPrime -> 200, MaxDegree -> 1000, EMSymmetry -> False}
+--------------------------------------------------
+To start evaluating a family of loop integrals, you need to define:
+ - AMFlowInfo["Family"] as the name of the family (should be a symbol)
+ - AMFlowInfo["Loop"] as a list of loop momenta like {l1, l2}
+ - AMFlowInfo["Leg"] as a list of external legs like {p1, p2, p3}
+ - AMFlowInfo["Conservation"] as a replacement rule of momentum conservation like {p3 -> -p1-p2}
+ - AMFlowInfo["Replacement"] as a list of complete replacement rules for scalar products among external legs like {p1^2 -> 0, p2^2 -> 0, p3^2 -> s} 
+ - AMFlowInfo["Propagator"] as a list of complete inverse propagators like {l1^2-msq, l2^2, (l1+l2+p1)^2, ...}
+ - AMFlowInfo["Numeric"] as a list of replacement rules for involved mass scales like {s -> 100, msq -> 1}
+ - AMFlowInfo["NThread"] as the number of threads in use
+For phase-space integrations, you also need to define:
+ - AMFlowInfo["Prescription"] as a list with the same length as AMFlowInfo["Loop"], each element being 1, -1 or 0 specifying the Feynman prescription of the corresponding loop, where 1 means +i0, -1 means -i0 and 0 means no prescription at all
+ - AMFlowInfo["Cut"] as a list with the same length as AMFlowInfo["Propagator"], each element being 1 or 0 specifying whether the corresponding propagator is on cut or not
+--------------------------------------------------
+Please keep clear of these global variables during computations:
+ - eps, which serves as the dimensional regulator
+ - eta, which serves as the auxiliary mass parameter
+ - j, which serves as the Head of integrals
+--------------------------------------------------
+SetReductionOptions -> {IBPReducer -> Kira, BlackBoxRank -> 3, BlackBoxDot -> 0, ComplexMode -> True, DeleteBlackBoxDirectory -> False}
+CheckDep: dependencies of current reducer:
+Kira executable -> True
+Fermat executable -> True
+Ratracer executable (optional) -> False
+FastRec (optional; private at the moment) -> False
+SetReducerOptions -> {IntegralOrder -> 5, ReductionMode -> Kira, UseMaximalCut -> True, ProbeLevel -> 1}
+number of target integrals: 382
+SolveIntegrals: please note that the option value of "WorkingPre", "XOrder" and "ExtraXOrder" will not affect this function at all.
+SolveIntegrals: started.
+SolveIntegrals: integrals will be evaluated at 22 eps value(s) {101/74900, 51/37450, 103/74900, 26/18725, 3/2140, 53/37450, 1/700, 27/18725, 109/74900, 11/7490, 111/74900, 4/2675, 113/74900, 57/37450, 23/14980, 29/18725, 117/74900, 59/37450, 17/10700, 6/3745, 121/74900, 61/37450}.
+SolveIntegrals: working precision: 150, truncated order: 300, extra order: 50.
+BlackBoxAMFlow: started.
+BlackBoxAMFlow: target integrals split into 3 parts.
+BlackBoxAMFlow: computing part 1 out of 3.
+BlackBoxAMFlowQuadratic: started.
+BlackBoxAMFlowQuadratic: working directory is "/home/dschiebe/PhD_Files/TriangleHeptagon3/BoundaryConditions/cache/HPT3_amflow".
+BlackBoxAMFlowQuadratic: reducing 129 target integrals.
+BlackBoxAMFlowQuadratic: target integrals reduced to 39 master integrals in 981s.
+BlackBoxAMFlowQuadratic: constructing amflow systems.
+------------------------------
+AMFSystemSetup: setting up system 58.
+Family -> HPT3
+Loop -> {kk1, kk2}
+Leg -> {pp1, pp2, pp3, pp4, pp5, pp6}
+Conservation -> {pp6 -> -pp1 - pp2 - pp3 - pp4 - pp5}
+Replacement -> {pp1^2 -> 0, pp2^2 -> 0, pp3^2 -> 0, pp4^2 -> 0, pp5^2 -> mt2, pp1*pp2 -> s12/2, pp2*pp3 -> s23/2, pp3*pp4 -> s34/2, pp4*pp5 -> (-mt2 + s45)/2, pp1*pp3 -> (-s12 + s123 - s23)/2, pp1*pp4 -> (-s123 + s23 - s234 + s56)/2, pp2*pp4 -> (-s23 + s234 - s34)/2, pp2*pp5 -> (s16 - s234 + s34 - s345)/2, pp3*pp5 -> (-s34 + s345 - s45)/2, pp1*pp5 -> (mt2 - s16 + s234 - s56)/2}
+Propagator -> {kk1^2, (kk1 + pp1)^2, (-kk1 + kk2)^2, (kk2 + pp1)^2, -eta + (kk2 + pp1 + pp2)^2, (kk2 + pp1 + pp2 + pp3)^2, (kk2 + pp1 + pp2 + pp3 + pp4)^2, -mt2 + (kk2 + pp1 + pp2 + pp3 + pp4 + pp5)^2, kk2^2, (kk1 + pp2)^2, (kk1 + pp3)^2, (kk1 + pp4)^2, (kk1 + pp5)^2}
+Numeric -> {mt2 -> 29799, s12 -> 307008, s23 -> -56992, s34 -> 15700, s45 -> 65519, s56 -> 143406, s16 -> -52119, s123 -> 202046, s234 -> -78732, s345 -> 118857}
+AMFSystemDifferentialEquation: preparing differential equations for system 58.
+AMFSystemDifferentialEquation: differential equations for system 58 prepared with 45 master integrals in 55s.
+AMFSystemBoundaryOrder: determining boundary orders for system 58.
+AMFSystemBoundaryOrder: boundary orders for system 58 determined in 4s.
+AMFSystemBoundaryCondition: preparing boundary integrals for system 58.
+AMFSystemBoundaryCondition: 2 possible integration regions around eta = Infinity.
+AMFSystemBoundaryCondition: region 1 with transformation {kk1 -> kk1, kk2 -> kk1 - kk2}.
+AMFSystemBoundaryCondition: region 1 finished.
+AMFSystemBoundaryCondition: region 2 with transformation {kk1 -> Sqrt[eta]*kk1, kk2 -> Sqrt[eta]*kk1 - Sqrt[eta]*kk2}.
+AMFSystemBoundaryCondition: region 2 finished.
+AMFSystemBoundaryCondition: boundary integrals for system 58 prepared in 28s.
+AMFSystemSetup: system 58 set up in 86s.
+------------------------------
+AMFSystemSetup: setting up system 59.
+Family -> HPT3
+Loop -> {kk1, kk2}
+Leg -> {pp1, pp2, pp3, pp4, pp5, pp6}
+Conservation -> {pp6 -> -pp1 - pp2 - pp3 - pp4 - pp5}
+Replacement -> {pp1^2 -> 0, pp2^2 -> 0, pp3^2 -> 0, pp4^2 -> 0, pp5^2 -> mt2, pp1*pp2 -> s12/2, pp2*pp3 -> s23/2, pp3*pp4 -> s34/2, pp4*pp5 -> (-mt2 + s45)/2, pp1*pp3 -> (-s12 + s123 - s23)/2, pp1*pp4 -> (-s123 + s23 - s234 + s56)/2, pp2*pp4 -> (-s23 + s234 - s34)/2, pp2*pp5 -> (s16 - s234 + s34 - s345)/2, pp3*pp5 -> (-s34 + s345 - s45)/2, pp1*pp5 -> (mt2 - s16 + s234 - s56)/2}
+Propagator -> {(kk1 + pp1)^2, kk2^2, -eta + (kk1 - kk2)^2, (kk1 - kk2 + pp1 + pp2 + pp3)^2, (kk1 - kk2 + pp1 + pp2 + pp3 + pp4)^2, -mt2 + (kk1 - kk2 + pp1 + pp2 + pp3 + pp4 + pp5)^2, kk1^2, (kk1 + pp2)^2, (kk1 + pp3)^2, (kk1 + pp4)^2, (kk1 + pp5)^2, (kk2 + pp1)^2, (kk2 + pp2)^2}
+Numeric -> {mt2 -> 29799, s12 -> 307008, s23 -> -56992, s34 -> 15700, s45 -> 65519, s56 -> 143406, s16 -> -52119, s123 -> 202046, s234 -> -78732, s345 -> 118857}
+AMFSystemDifferentialEquation: preparing differential equations for system 59.
+AMFSystemDifferentialEquation: differential equations for system 59 prepared with 22 master integrals in 22s.
+AMFSystemBoundaryOrder: determining boundary orders for system 59.
+AMFSystemBoundaryOrder: boundary orders for system 59 determined in 4s.
+AMFSystemBoundaryCondition: preparing boundary integrals for system 59.
+AMFSystemBoundaryCondition: 2 possible integration regions around eta = Infinity.
+AMFSystemBoundaryCondition: region 1 with transformation {kk1 -> kk1, kk2 -> kk2}.
+AMFSystemBoundaryCondition: region 1 finished.
+AMFSystemBoundaryCondition: region 2 with transformation {kk1 -> Sqrt[eta]*kk1, kk2 -> Sqrt[eta]*kk2}.
+AMFSystemBoundaryCondition: region 2 finished.
+AMFSystemBoundaryCondition: boundary integrals for system 59 prepared in 28s.
+AMFSystemSetup: system 59 set up in 53s.
+------------------------------
+AMFSystemSetup: setting up system 60.
+Family -> HPT3
+Loop -> {kk1, kk2}
+Leg -> {pp1, pp2, pp3, pp4, pp5, pp6}
+Conservation -> {pp6 -> -pp1 - pp2 - pp3 - pp4 - pp5}
+Replacement -> {pp1^2 -> 0, pp2^2 -> 0, pp3^2 -> 0, pp4^2 -> 0, pp5^2 -> mt2, pp1*pp2 -> s12/2, pp2*pp3 -> s23/2, pp3*pp4 -> s34/2, pp4*pp5 -> (-mt2 + s45)/2, pp1*pp3 -> (-s12 + s123 - s23)/2, pp1*pp4 -> (-s123 + s23 - s234 + s56)/2, pp2*pp4 -> (-s23 + s234 - s34)/2, pp2*pp5 -> (s16 - s234 + s34 - s345)/2, pp3*pp5 -> (-s34 + s345 - s45)/2, pp1*pp5 -> (mt2 - s16 + s234 - s56)/2}
+Propagator -> {(kk1 + pp1)^2, kk2^2, -eta + (kk1 - kk2 + pp1 + pp2 + pp3)^2, (kk1 - kk2 + pp1 + pp2 + pp3 + pp4)^2, -mt2 + (kk1 - kk2 + pp1 + pp2 + pp3 + pp4 + pp5)^2, kk1^2, (kk1 + kk2)^2, (kk1 + pp2)^2, (kk1 + pp3)^2, (kk1 + pp4)^2, (kk1 + pp5)^2, (kk2 + pp1)^2, (kk2 + pp2)^2}
+Numeric -> {mt2 -> 29799, s12 -> 307008, s23 -> -56992, s34 -> 15700, s45 -> 65519, s56 -> 143406, s16 -> -52119, s123 -> 202046, s234 -> -78732, s345 -> 118857}
+AMFSystemDifferentialEquation: preparing differential equations for system 60.
+AMFSystemDifferentialEquation: differential equations for system 60 prepared with 11 master integrals in 20s.
+AMFSystemBoundaryOrder: determining boundary orders for system 60.
+AMFSystemBoundaryOrder: boundary orders for system 60 determined in 3s.
+AMFSystemBoundaryCondition: preparing boundary integrals for system 60.
+AMFSystemBoundaryCondition: 2 possible integration regions around eta = Infinity.
+AMFSystemBoundaryCondition: region 1 with transformation {kk1 -> kk1, kk2 -> kk2}.
+AMFSystemBoundaryCondition: region 1 finished.
+AMFSystemBoundaryCondition: region 2 with transformation {kk1 -> Sqrt[eta]*kk1, kk2 -> Sqrt[eta]*kk2}.
+AMFSystemBoundaryCondition: region 2 finished.
+AMFSystemBoundaryCondition: boundary integrals for system 60 prepared in 27s.
+AMFSystemSetup: system 60 set up in 49s.
+------------------------------
+AMFSystemSetup: setting up system 61.
+Family -> HPT3
+Loop -> {kk1, kk2}
+Leg -> {pp1, pp2, pp3, pp4, pp5, pp6}
+Conservation -> {pp6 -> -pp1 - pp2 - pp3 - pp4 - pp5}
+Replacement -> {pp1^2 -> 0, pp2^2 -> 0, pp3^2 -> 0, pp4^2 -> 0, pp5^2 -> mt2, pp1*pp2 -> s12/2, pp2*pp3 -> s23/2, pp3*pp4 -> s34/2, pp4*pp5 -> (-mt2 + s45)/2, pp1*pp3 -> (-s12 + s123 - s23)/2, pp1*pp4 -> (-s123 + s23 - s234 + s56)/2, pp2*pp4 -> (-s23 + s234 - s34)/2, pp2*pp5 -> (s16 - s234 + s34 - s345)/2, pp3*pp5 -> (-s34 + s345 - s45)/2, pp1*pp5 -> (mt2 - s16 + s234 - s56)/2}
+Propagator -> {(kk1 + pp1)^2, kk2^2, -eta + (kk1 - kk2 + pp1 + pp2 + pp3 + pp4)^2, -mt2 + (kk1 - kk2 + pp1 + pp2 + pp3 + pp4 + pp5)^2, kk1^2, (kk1 + kk2)^2, (kk1 + pp2)^2, (kk1 + pp3)^2, (kk1 + pp4)^2, (kk1 + pp5)^2, (kk2 + pp1)^2, (kk2 + pp2)^2, (kk2 + pp3)^2}
+Numeric -> {mt2 -> 29799, s12 -> 307008, s23 -> -56992, s34 -> 15700, s45 -> 65519, s56 -> 143406, s16 -> -52119, s123 -> 202046, s234 -> -78732, s345 -> 118857}
+AMFSystemDifferentialEquation: preparing differential equations for system 61.
+AMFSystemDifferentialEquation: differential equations for system 61 prepared with 6 master integrals in 19s.
+AMFSystemBoundaryOrder: determining boundary orders for system 61.
+AMFSystemBoundaryOrder: boundary orders for system 61 determined in 4s.
+AMFSystemBoundaryCondition: preparing boundary integrals for system 61.
+AMFSystemBoundaryCondition: 2 possible integration regions around eta = Infinity.
+AMFSystemBoundaryCondition: region 1 with transformation {kk1 -> kk1, kk2 -> kk2}.
+AMFSystemBoundaryCondition: region 1 finished.
+AMFSystemBoundaryCondition: region 2 with transformation {kk1 -> Sqrt[eta]*kk1, kk2 -> Sqrt[eta]*kk2}.
+AMFSystemBoundaryCondition: region 2 finished.
+AMFSystemBoundaryCondition: boundary integrals for system 61 prepared in 27s.
+AMFSystemSetup: system 61 set up in 49s.
+------------------------------
+AMFSystemSetup: setting up system 62.
+Family -> HPT3
+Loop -> {kk1, kk2}
+Leg -> {pp1, pp2, pp3, pp4, pp5, pp6}
+Conservation -> {pp6 -> -pp1 - pp2 - pp3 - pp4 - pp5}
+Replacement -> {pp1^2 -> 0, pp2^2 -> 0, pp3^2 -> 0, pp4^2 -> 0, pp5^2 -> mt2, pp1*pp2 -> s12/2, pp2*pp3 -> s23/2, pp3*pp4 -> s34/2, pp4*pp5 -> (-mt2 + s45)/2, pp1*pp3 -> (-s12 + s123 - s23)/2, pp1*pp4 -> (-s123 + s23 - s234 + s56)/2, pp2*pp4 -> (-s23 + s234 - s34)/2, pp2*pp5 -> (s16 - s234 + s34 - s345)/2, pp3*pp5 -> (-s34 + s345 - s45)/2, pp1*pp5 -> (mt2 - s16 + s234 - s56)/2}
+Propagator -> {-eta + (kk1 + pp1)^2, kk2^2, -mt2 + (kk1 - kk2 + pp1 + pp2 + pp3 + pp4 + pp5)^2, kk1^2, (kk1 + kk2)^2, (kk1 + pp2)^2, (kk1 + pp3)^2, (kk1 + pp4)^2, (kk1 + pp5)^2, (kk2 + pp1)^2, (kk2 + pp2)^2, (kk2 + pp3)^2, (kk2 + pp4)^2}
+Numeric -> {mt2 -> 29799, s12 -> 307008, s23 -> -56992, s34 -> 15700, s45 -> 65519, s56 -> 143406, s16 -> -52119, s123 -> 202046, s234 -> -78732, s345 -> 118857}
+AMFSystemDifferentialEquation: preparing differential equations for system 62.
+AMFSystemDifferentialEquation: differential equations for system 62 prepared with 4 master integrals in 19s.
+AMFSystemBoundaryOrder: determining boundary orders for system 62.
+AMFSystemBoundaryOrder: boundary orders for system 62 determined in 3s.
+AMFSystemBoundaryCondition: preparing boundary integrals for system 62.
+AMFSystemBoundaryCondition: 2 possible integration regions around eta = Infinity.
+AMFSystemBoundaryCondition: region 1 with transformation {kk1 -> Sqrt[eta]*kk1, kk2 -> Sqrt[eta]*kk2}.
+AMFSystemBoundaryCondition: region 1 finished.
+AMFSystemBoundaryCondition: region 2 with transformation {kk1 -> Sqrt[eta]*kk1, kk2 -> Sqrt[eta]*kk1 - kk2}.
+AMFSystemBoundaryCondition: region 2 finished.
+AMFSystemBoundaryCondition: boundary integrals for system 62 prepared in 23s.
+AMFSystemSetup: system 62 set up in 44s.
+------------------------------
+AMFSystemSetup: setting up system 63.
+Family -> HPT3
+Loop -> {kk2}
+Leg -> {kk1}
+Conservation -> {}
+Replacement -> {kk1^2 -> -1}
+Propagator -> {-eta + kk2^2, kk1^2 - 2*kk1*kk2 + kk2^2}
+Numeric -> {}
+AMFSystemDifferentialEquation: preparing differential equations for system 63.
+AMFSystemDifferentialEquation: differential equations for system 63 prepared with 2 master integrals in 14s.
+AMFSystemBoundaryOrder: determining boundary orders for system 63.
+AMFSystemBoundaryOrder: boundary orders for system 63 determined in 3s.
+AMFSystemBoundaryCondition: preparing boundary integrals for system 63.
+AMFSystemBoundaryCondition: 1 possible integration regions around eta = Infinity.
+AMFSystemBoundaryCondition: region 1 with transformation {kk2 -> Sqrt[eta]*kk2}.
+AMFSystemBoundaryCondition: region 1 finished.
+AMFSystemBoundaryCondition: boundary integrals for system 63 prepared in 10s.
+AMFSystemSetup: system 63 set up in 26s.
+------------------------------
+AMFSystemSetup: setting up system 64.
+Family -> HPT3
+Loop -> {}
+Leg -> {kk2}
+Conservation -> {}
+Replacement -> {kk2^2 -> -1}
+Propagator -> {}
+Numeric -> {}
+AMFSystemSetup: this is an ending system.
+AMFSystemSetup: system 64 set up in 1s.
+------------------------------
+AMFSystemSetup: setting up system 65.
+Family -> HPT3
+Loop -> {kk1, kk2}
+Leg -> {pp1, pp2, pp3, pp4, pp5, pp6}
+Conservation -> {pp6 -> -pp1 - pp2 - pp3 - pp4 - pp5}
+Replacement -> {pp1^2 -> 0, pp2^2 -> 0, pp3^2 -> 0, pp4^2 -> 0, pp5^2 -> mt2, pp1*pp2 -> s12/2, pp2*pp3 -> s23/2, pp3*pp4 -> s34/2, pp4*pp5 -> (-mt2 + s45)/2, pp1*pp3 -> (-s12 + s123 - s23)/2, pp1*pp4 -> (-s123 + s23 - s234 + s56)/2, pp2*pp4 -> (-s23 + s234 - s34)/2, pp2*pp5 -> (s16 - s234 + s34 - s345)/2, pp3*pp5 -> (-s34 + s345 - s45)/2, pp1*pp5 -> (mt2 - s16 + s234 - s56)/2}
+Propagator -> {-1 + kk1^2, -eta - mt2 + (kk2 + pp1 + pp2 + pp3 + pp4 + pp5)^2, (kk1 + kk2)^2, kk2^2, (kk1 + pp1)^2, (kk1 + pp2)^2, (kk1 + pp3)^2, (kk1 + pp4)^2, (kk1 + pp5)^2, (kk2 + pp1)^2, (kk2 + pp2)^2, (kk2 + pp3)^2, (kk2 + pp4)^2}
+Numeric -> {mt2 -> 29799, s12 -> 307008, s23 -> -56992, s34 -> 15700, s45 -> 65519, s56 -> 143406, s16 -> -52119, s123 -> 202046, s234 -> -78732, s345 -> 118857}
+AMFSystemDifferentialEquation: preparing differential equations for system 65.
+AMFSystemDifferentialEquation: differential equations for system 65 prepared with 1 master integrals in 19s.
+AMFSystemBoundaryOrder: determining boundary orders for system 65.
+AMFSystemBoundaryOrder: boundary orders for system 65 determined in 3s.
+AMFSystemBoundaryCondition: preparing boundary integrals for system 65.
+AMFSystemBoundaryCondition: 1 possible integration regions around eta = Infinity.
+AMFSystemBoundaryCondition: region 1 with transformation {kk1 -> kk1, kk2 -> Sqrt[eta]*kk2}.
+AMFSystemBoundaryCondition: region 1 finished.
+AMFSystemBoundaryCondition: boundary integrals for system 65 prepared in 12s.
+AMFSystemSetup: system 65 set up in 33s.
+------------------------------
+AMFSystemSetup: setting up system 66.
+Family -> HPT3
+Loop -> {}
+Leg -> {kk1}
+Conservation -> {}
+Replacement -> {kk1^2 -> -1}
+Propagator -> {}
+Numeric -> {}
+AMFSystemSetup: this is an ending system.
+AMFSystemSetup: system 66 set up in 1s.
+------------------------------
+AMFSystemSetup: setting up system 67.
+Family -> HPT3
+Loop -> {}
+Leg -> {kk2}
+Conservation -> {}
+Replacement -> {kk2^2 -> -1}
+Propagator -> {}
+Numeric -> {}
+AMFSystemSetup: this is an ending system.
+AMFSystemSetup: system 67 set up in 1s.
+------------------------------
+AMFSystemSetup: setting up system 68.
+Family -> HPT3
+Loop -> {kk1}
+Leg -> {kk2}
+Conservation -> {}
+Replacement -> {kk2^2 -> -1}
+Propagator -> {-eta + kk1^2, kk1^2 - 2*kk1*kk2 + kk2^2}
+Numeric -> {}
+AMFSystemDifferentialEquation: preparing differential equations for system 68.
+AMFSystemDifferentialEquation: differential equations for system 68 prepared with 2 master integrals in 14s.
+AMFSystemBoundaryOrder: determining boundary orders for system 68.
+AMFSystemBoundaryOrder: boundary orders for system 68 determined in 3s.
+AMFSystemBoundaryCondition: preparing boundary integrals for system 68.
+AMFSystemBoundaryCondition: 1 possible integration regions around eta = Infinity.
+AMFSystemBoundaryCondition: region 1 with transformation {kk1 -> Sqrt[eta]*kk1}.
+AMFSystemBoundaryCondition: region 1 finished.
+AMFSystemBoundaryCondition: boundary integrals for system 68 prepared in 10s.
+AMFSystemSetup: system 68 set up in 26s.
+------------------------------
+AMFSystemSetup: setting up system 69.
+Family -> HPT3
+Loop -> {}
+Leg -> {kk1}
+Conservation -> {}
+Replacement -> {kk1^2 -> -1}
+Propagator -> {}
+Numeric -> {}
+AMFSystemSetup: this is an ending system.
+AMFSystemSetup: system 69 set up in 1s.
+------------------------------
+AMFSystemSetup: setting up system 70.
+Family -> HPT3
+Loop -> {kk1}
+Leg -> {kk2}
+Conservation -> {}
+Replacement -> {kk2^2 -> -1}
+Propagator -> {-eta + kk1^2, kk1^2 - 2*kk1*kk2 + kk2^2}
+Numeric -> {}
+AMFSystemDifferentialEquation: preparing differential equations for system 70.
+AMFSystemDifferentialEquation: differential equations for system 70 prepared with 2 master integrals in 14s.
+AMFSystemBoundaryOrder: determining boundary orders for system 70.
+AMFSystemBoundaryOrder: boundary orders for system 70 determined in 3s.
+AMFSystemBoundaryCondition: preparing boundary integrals for system 70.
+AMFSystemBoundaryCondition: 1 possible integration regions around eta = Infinity.
+AMFSystemBoundaryCondition: region 1 with transformation {kk1 -> Sqrt[eta]*kk1}.
+AMFSystemBoundaryCondition: region 1 finished.
+AMFSystemBoundaryCondition: boundary integrals for system 70 prepared in 10s.
+AMFSystemSetup: system 70 set up in 26s.
+------------------------------
+AMFSystemSetup: setting up system 71.
+Family -> HPT3
+Loop -> {}
+Leg -> {kk1}
+Conservation -> {}
+Replacement -> {kk1^2 -> -1}
+Propagator -> {}
+Numeric -> {}
+AMFSystemSetup: this is an ending system.
+AMFSystemSetup: system 71 set up in 1s.
+------------------------------
+AMFSystemSetup: setting up system 72.
+Family -> HPT3
+Loop -> {kk1}
+Leg -> {kk2}
+Conservation -> {}
+Replacement -> {kk2^2 -> -1}
+Propagator -> {-eta + kk1^2, kk1^2 - 2*kk1*kk2 + kk2^2}
+Numeric -> {}
+AMFSystemDifferentialEquation: preparing differential equations for system 72.
+AMFSystemDifferentialEquation: differential equations for system 72 prepared with 2 master integrals in 14s.
+AMFSystemBoundaryOrder: determining boundary orders for system 72.
+AMFSystemBoundaryOrder: boundary orders for system 72 determined in 3s.
+AMFSystemBoundaryCondition: preparing boundary integrals for system 72.
+AMFSystemBoundaryCondition: 1 possible integration regions around eta = Infinity.
+AMFSystemBoundaryCondition: region 1 with transformation {kk1 -> Sqrt[eta]*kk1}.
+AMFSystemBoundaryCondition: region 1 finished.
+AMFSystemBoundaryCondition: boundary integrals for system 72 prepared in 10s.
+AMFSystemSetup: system 72 set up in 27s.
+------------------------------
+AMFSystemSetup: setting up system 73.
+Family -> HPT3
+Loop -> {}
+Leg -> {kk1}
+Conservation -> {}
+Replacement -> {kk1^2 -> -1}
+Propagator -> {}
+Numeric -> {}
+AMFSystemSetup: this is an ending system.
+AMFSystemSetup: system 73 set up in 1s.
+------------------------------
+AMFSystemSetup: setting up system 74.
+Family -> HPT3
+Loop -> {kk1}
+Leg -> {kk2}
+Conservation -> {}
+Replacement -> {kk2^2 -> -1}
+Propagator -> {-eta + kk1^2, kk1^2 - 2*kk1*kk2 + kk2^2}
+Numeric -> {}
+AMFSystemDifferentialEquation: preparing differential equations for system 74.
+AMFSystemDifferentialEquation: differential equations for system 74 prepared with 2 master integrals in 15s.
+AMFSystemBoundaryOrder: determining boundary orders for system 74.
+AMFSystemBoundaryOrder: boundary orders for system 74 determined in 3s.
+AMFSystemBoundaryCondition: preparing boundary integrals for system 74.
+AMFSystemBoundaryCondition: 1 possible integration regions around eta = Infinity.
+AMFSystemBoundaryCondition: region 1 with transformation {kk1 -> Sqrt[eta]*kk1}.
+AMFSystemBoundaryCondition: region 1 finished.
+AMFSystemBoundaryCondition: boundary integrals for system 74 prepared in 10s.
+AMFSystemSetup: system 74 set up in 27s.
+------------------------------
+AMFSystemSetup: setting up system 75.
+Family -> HPT3
+Loop -> {}
+Leg -> {kk1}
+Conservation -> {}
+Replacement -> {kk1^2 -> -1}
+Propagator -> {}
+Numeric -> {}
+AMFSystemSetup: this is an ending system.
+AMFSystemSetup: system 75 set up in 1s.
+BlackBoxAMFlowQuadratic: amflow systems constructed in 444s.
+BlackBoxAMFlowQuadratic: solving amflow systems.
+AMFSystemSolution: solving system 64.
+AMFSystemSolution: integrals of system 64 are trivial.
+AMFSystemSolution: system 64 solved in 1s.
+AMFSystemSolution: solving system 63.
+AMFSystemSolution: boundary integrals of system 63 read from subsystems {{64}}.
+AMFSystemSolution: system 63 solved in 13s.
+AMFSystemSolution: solving system 66.
+AMFSystemSolution: integrals of system 66 are trivial.
+AMFSystemSolution: system 66 solved in 1s.
+AMFSystemSolution: solving system 67.
+AMFSystemSolution: integrals of system 67 are trivial.
+AMFSystemSolution: system 67 solved in 1s.
+AMFSystemSolution: solving system 65.
+AMFSystemSolution: boundary integrals of system 65 read from subsystems {{66, 67}}.
+AMFSystemSolution: system 65 solved in 11s.
+AMFSystemSolution: solving system 62.
+AMFSystemSolution: boundary integrals of system 62 read from subsystems {{63}, {65}}.
+AMFSystemSolution: system 62 solved in 11s.
+AMFSystemSolution: solving system 69.
+AMFSystemSolution: integrals of system 69 are trivial.
+AMFSystemSolution: system 69 solved in 1s.
+AMFSystemSolution: solving system 68.
+AMFSystemSolution: boundary integrals of system 68 read from subsystems {{69}}.
+AMFSystemSolution: system 68 solved in 7s.
+AMFSystemSolution: solving system 61.
+AMFSystemSolution: boundary integrals of system 61 read from subsystems {{62}, {68}}.
+AMFSystemSolution: system 61 solved in 9s.
+AMFSystemSolution: solving system 71.
+AMFSystemSolution: integrals of system 71 are trivial.
+AMFSystemSolution: system 71 solved in 1s.
+AMFSystemSolution: solving system 70.
+AMFSystemSolution: boundary integrals of system 70 read from subsystems {{71}}.
+AMFSystemSolution: system 70 solved in 11s.
+AMFSystemSolution: solving system 60.
+AMFSystemSolution: boundary integrals of system 60 read from subsystems {{61}, {70}}.
+AMFSystemSolution: system 60 solved in 13s.
+AMFSystemSolution: solving system 73.
+AMFSystemSolution: integrals of system 73 are trivial.
+AMFSystemSolution: system 73 solved in 1s.
+AMFSystemSolution: solving system 72.
+AMFSystemSolution: boundary integrals of system 72 read from subsystems {{73}}.
+AMFSystemSolution: system 72 solved in 8s.
+AMFSystemSolution: solving system 59.
+AMFSystemSolution: boundary integrals of system 59 read from subsystems {{60}, {72}}.
+AMFSystemSolution: system 59 solved in 18s.
+AMFSystemSolution: solving system 75.
+AMFSystemSolution: integrals of system 75 are trivial.
+AMFSystemSolution: system 75 solved in 1s.
+AMFSystemSolution: solving system 74.
+AMFSystemSolution: boundary integrals of system 74 read from subsystems {{75}}.
+AMFSystemSolution: system 74 solved in 10s.
+AMFSystemSolution: solving system 58.
+AMFSystemSolution: boundary integrals of system 58 read from subsystems {{59}, {74}}.
+AMFSystemSolution: system 58 solved in 49s.
+BlackBoxAMFlowQuadratic: amflow systems solved in 153s.
+BlackBoxAMFlowQuadratic: finished in 1576s.
+BlackBoxAMFlow: part 1 out of 3 done.
+BlackBoxAMFlow: computing part 2 out of 3.
+BlackBoxAMFlowQuadratic: started.
+BlackBoxAMFlowQuadratic: working directory is "/home/dschiebe/PhD_Files/TriangleHeptagon3/BoundaryConditions/cache/HPT3_amflow".
+BlackBoxAMFlowQuadratic: reducing 128 target integrals.
+BlackBoxAMFlowQuadratic: target integrals reduced to 39 master integrals in 27s.
+BlackBoxAMFlowQuadratic: constructing amflow systems.
+------------------------------
+AMFSystemSetup: setting up system 76.
+Family -> HPT3
+Loop -> {kk1, kk2}
+Leg -> {pp1, pp2, pp3, pp4, pp5, pp6}
+Conservation -> {pp6 -> -pp1 - pp2 - pp3 - pp4 - pp5}
+Replacement -> {pp1^2 -> 0, pp2^2 -> 0, pp3^2 -> 0, pp4^2 -> 0, pp5^2 -> mt2, pp1*pp2 -> s12/2, pp2*pp3 -> s23/2, pp3*pp4 -> s34/2, pp4*pp5 -> (-mt2 + s45)/2, pp1*pp3 -> (-s12 + s123 - s23)/2, pp1*pp4 -> (-s123 + s23 - s234 + s56)/2, pp2*pp4 -> (-s23 + s234 - s34)/2, pp2*pp5 -> (s16 - s234 + s34 - s345)/2, pp3*pp5 -> (-s34 + s345 - s45)/2, pp1*pp5 -> (mt2 - s16 + s234 - s56)/2}
+Propagator -> {kk1^2, (kk1 + pp1)^2, (-kk1 + kk2)^2, -eta + (kk2 + pp1)^2, (kk2 + pp1 + pp2)^2, (kk2 + pp1 + pp2 + pp3)^2, (kk2 + pp1 + pp2 + pp3 + pp4)^2, -mt2 + (kk2 + pp1 + pp2 + pp3 + pp4 + pp5)^2, kk2^2, (kk1 + pp2)^2, (kk1 + pp3)^2, (kk1 + pp4)^2, (kk1 + pp5)^2}
+Numeric -> {mt2 -> 29799, s12 -> 307008, s23 -> -56992, s34 -> 15700, s45 -> 65519, s56 -> 143406, s16 -> -52119, s123 -> 202046, s234 -> -78732, s345 -> 118857}
+AMFSystemDifferentialEquation: preparing differential equations for system 76.
+AMFSystemDifferentialEquation: differential equations for system 76 prepared with 46 master integrals in 68s.
+AMFSystemBoundaryOrder: determining boundary orders for system 76.
+AMFSystemBoundaryOrder: boundary orders for system 76 determined in 4s.
+AMFSystemBoundaryCondition: preparing boundary integrals for system 76.
+AMFSystemBoundaryCondition: 2 possible integration regions around eta = Infinity.
+AMFSystemBoundaryCondition: region 1 with transformation {kk1 -> kk1, kk2 -> kk1 - kk2}.
+AMFSystemBoundaryCondition: region 1 finished.
+AMFSystemBoundaryCondition: region 2 with transformation {kk1 -> Sqrt[eta]*kk1, kk2 -> Sqrt[eta]*kk1 - Sqrt[eta]*kk2}.
+AMFSystemBoundaryCondition: region 2 finished.
+AMFSystemBoundaryCondition: boundary integrals for system 76 prepared in 29s.
+AMFSystemSetup: system 76 set up in 100s.
+------------------------------
+AMFSystemSetup: setting up system 77.
+Family -> HPT3
+Loop -> {kk1, kk2}
+Leg -> {pp1, pp2, pp3, pp4, pp5, pp6}
+Conservation -> {pp6 -> -pp1 - pp2 - pp3 - pp4 - pp5}
+Replacement -> {pp1^2 -> 0, pp2^2 -> 0, pp3^2 -> 0, pp4^2 -> 0, pp5^2 -> mt2, pp1*pp2 -> s12/2, pp2*pp3 -> s23/2, pp3*pp4 -> s34/2, pp4*pp5 -> (-mt2 + s45)/2, pp1*pp3 -> (-s12 + s123 - s23)/2, pp1*pp4 -> (-s123 + s23 - s234 + s56)/2, pp2*pp4 -> (-s23 + s234 - s34)/2, pp2*pp5 -> (s16 - s234 + s34 - s345)/2, pp3*pp5 -> (-s34 + s345 - s45)/2, pp1*pp5 -> (mt2 - s16 + s234 - s56)/2}
+Propagator -> {kk1^2, kk2^2, -eta + (kk1 - kk2 + pp1 + pp2)^2, (kk1 - kk2 + pp1 + pp2 + pp3)^2, (kk1 - kk2 + pp1 + pp2 + pp3 + pp4)^2, -mt2 + (kk1 - kk2 + pp1 + pp2 + pp3 + pp4 + pp5)^2, (kk1 + kk2)^2, (kk1 + pp1)^2, (kk1 + pp2)^2, (kk1 + pp3)^2, (kk1 + pp4)^2, (kk1 + pp5)^2, (kk2 + pp1)^2}
+Numeric -> {mt2 -> 29799, s12 -> 307008, s23 -> -56992, s34 -> 15700, s45 -> 65519, s56 -> 143406, s16 -> -52119, s123 -> 202046, s234 -> -78732, s345 -> 118857}
+AMFSystemDifferentialEquation: preparing differential equations for system 77.
+AMFSystemDifferentialEquation: differential equations for system 77 prepared with 21 master integrals in 22s.
+AMFSystemBoundaryOrder: determining boundary orders for system 77.
+AMFSystemBoundaryOrder: boundary orders for system 77 determined in 3s.
+AMFSystemBoundaryCondition: preparing boundary integrals for system 77.
+AMFSystemBoundaryCondition: 2 possible integration regions around eta = Infinity.
+AMFSystemBoundaryCondition: region 1 with transformation {kk1 -> kk1, kk2 -> kk2}.
+AMFSystemBoundaryCondition: region 1 finished.
+AMFSystemBoundaryCondition: region 2 with transformation {kk1 -> Sqrt[eta]*kk1, kk2 -> Sqrt[eta]*kk2}.
+AMFSystemBoundaryCondition: region 2 finished.
+AMFSystemBoundaryCondition: boundary integrals for system 77 prepared in 28s.
+AMFSystemSetup: system 77 set up in 53s.
+------------------------------
+AMFSystemSetup: setting up system 78.
+Family -> HPT3
+Loop -> {kk1, kk2}
+Leg -> {pp1, pp2, pp3, pp4, pp5, pp6}
+Conservation -> {pp6 -> -pp1 - pp2 - pp3 - pp4 - pp5}
+Replacement -> {pp1^2 -> 0, pp2^2 -> 0, pp3^2 -> 0, pp4^2 -> 0, pp5^2 -> mt2, pp1*pp2 -> s12/2, pp2*pp3 -> s23/2, pp3*pp4 -> s34/2, pp4*pp5 -> (-mt2 + s45)/2, pp1*pp3 -> (-s12 + s123 - s23)/2, pp1*pp4 -> (-s123 + s23 - s234 + s56)/2, pp2*pp4 -> (-s23 + s234 - s34)/2, pp2*pp5 -> (s16 - s234 + s34 - s345)/2, pp3*pp5 -> (-s34 + s345 - s45)/2, pp1*pp5 -> (mt2 - s16 + s234 - s56)/2}
+Propagator -> {kk1^2, kk2^2, -eta + (kk1 - kk2 + pp1 + pp2 + pp3)^2, (kk1 - kk2 + pp1 + pp2 + pp3 + pp4)^2, -mt2 + (kk1 - kk2 + pp1 + pp2 + pp3 + pp4 + pp5)^2, (kk1 + kk2)^2, (kk1 + pp1)^2, (kk1 + pp2)^2, (kk1 + pp3)^2, (kk1 + pp4)^2, (kk1 + pp5)^2, (kk2 + pp1)^2, (kk2 + pp2)^2}
+Numeric -> {mt2 -> 29799, s12 -> 307008, s23 -> -56992, s34 -> 15700, s45 -> 65519, s56 -> 143406, s16 -> -52119, s123 -> 202046, s234 -> -78732, s345 -> 118857}
+AMFSystemDifferentialEquation: preparing differential equations for system 78.
+AMFSystemDifferentialEquation: differential equations for system 78 prepared with 10 master integrals in 20s.
+AMFSystemBoundaryOrder: determining boundary orders for system 78.
+AMFSystemBoundaryOrder: boundary orders for system 78 determined in 3s.
+AMFSystemBoundaryCondition: preparing boundary integrals for system 78.
+AMFSystemBoundaryCondition: 2 possible integration regions around eta = Infinity.
+AMFSystemBoundaryCondition: region 1 with transformation {kk1 -> kk1, kk2 -> kk2}.
+AMFSystemBoundaryCondition: region 1 finished.
+AMFSystemBoundaryCondition: region 2 with transformation {kk1 -> Sqrt[eta]*kk1, kk2 -> Sqrt[eta]*kk2}.
+AMFSystemBoundaryCondition: region 2 finished.
+AMFSystemBoundaryCondition: boundary integrals for system 78 prepared in 23s.
+AMFSystemSetup: system 78 set up in 45s.
+------------------------------
+AMFSystemSetup: setting up system 79.
+Family -> HPT3
+Loop -> {kk1, kk2}
+Leg -> {pp1, pp2, pp3, pp4, pp5, pp6}
+Conservation -> {pp6 -> -pp1 - pp2 - pp3 - pp4 - pp5}
+Replacement -> {pp1^2 -> 0, pp2^2 -> 0, pp3^2 -> 0, pp4^2 -> 0, pp5^2 -> mt2, pp1*pp2 -> s12/2, pp2*pp3 -> s23/2, pp3*pp4 -> s34/2, pp4*pp5 -> (-mt2 + s45)/2, pp1*pp3 -> (-s12 + s123 - s23)/2, pp1*pp4 -> (-s123 + s23 - s234 + s56)/2, pp2*pp4 -> (-s23 + s234 - s34)/2, pp2*pp5 -> (s16 - s234 + s34 - s345)/2, pp3*pp5 -> (-s34 + s345 - s45)/2, pp1*pp5 -> (mt2 - s16 + s234 - s56)/2}
+Propagator -> {kk1^2, kk2^2, -eta + (kk1 - kk2 + pp1 + pp2 + pp3 + pp4)^2, -mt2 + (kk1 - kk2 + pp1 + pp2 + pp3 + pp4 + pp5)^2, (kk1 + kk2)^2, (kk1 + pp1)^2, (kk1 + pp2)^2, (kk1 + pp3)^2, (kk1 + pp4)^2, (kk1 + pp5)^2, (kk2 + pp1)^2, (kk2 + pp2)^2, (kk2 + pp3)^2}
+Numeric -> {mt2 -> 29799, s12 -> 307008, s23 -> -56992, s34 -> 15700, s45 -> 65519, s56 -> 143406, s16 -> -52119, s123 -> 202046, s234 -> -78732, s345 -> 118857}
+AMFSystemDifferentialEquation: preparing differential equations for system 79.
+AMFSystemDifferentialEquation: differential equations for system 79 prepared with 5 master integrals in 20s.
+AMFSystemBoundaryOrder: determining boundary orders for system 79.
+AMFSystemBoundaryOrder: boundary orders for system 79 determined in 3s.
+AMFSystemBoundaryCondition: preparing boundary integrals for system 79.
+AMFSystemBoundaryCondition: 2 possible integration regions around eta = Infinity.
+AMFSystemBoundaryCondition: region 1 with transformation {kk1 -> kk1, kk2 -> kk2}.
+AMFSystemBoundaryCondition: region 1 finished.
+AMFSystemBoundaryCondition: region 2 with transformation {kk1 -> Sqrt[eta]*kk1, kk2 -> Sqrt[eta]*kk2}.
+AMFSystemBoundaryCondition: region 2 finished.
+AMFSystemBoundaryCondition: boundary integrals for system 79 prepared in 23s.
+AMFSystemSetup: system 79 set up in 45s.
+------------------------------
+AMFSystemSetup: setting up system 80.
+Family -> HPT3
+Loop -> {kk1, kk2}
+Leg -> {pp1, pp2, pp3, pp4, pp5, pp6}
+Conservation -> {pp6 -> -pp1 - pp2 - pp3 - pp4 - pp5}
+Replacement -> {pp1^2 -> 0, pp2^2 -> 0, pp3^2 -> 0, pp4^2 -> 0, pp5^2 -> mt2, pp1*pp2 -> s12/2, pp2*pp3 -> s23/2, pp3*pp4 -> s34/2, pp4*pp5 -> (-mt2 + s45)/2, pp1*pp3 -> (-s12 + s123 - s23)/2, pp1*pp4 -> (-s123 + s23 - s234 + s56)/2, pp2*pp4 -> (-s23 + s234 - s34)/2, pp2*pp5 -> (s16 - s234 + s34 - s345)/2, pp3*pp5 -> (-s34 + s345 - s45)/2, pp1*pp5 -> (mt2 - s16 + s234 - s56)/2}
+Propagator -> {-eta + kk1^2, kk2^2, -mt2 + (kk1 - kk2 + pp1 + pp2 + pp3 + pp4 + pp5)^2, (kk1 + kk2)^2, (kk1 + pp1)^2, (kk1 + pp2)^2, (kk1 + pp3)^2, (kk1 + pp4)^2, (kk1 + pp5)^2, (kk2 + pp1)^2, (kk2 + pp2)^2, (kk2 + pp3)^2, (kk2 + pp4)^2}
+Numeric -> {mt2 -> 29799, s12 -> 307008, s23 -> -56992, s34 -> 15700, s45 -> 65519, s56 -> 143406, s16 -> -52119, s123 -> 202046, s234 -> -78732, s345 -> 118857}
+AMFSystemDifferentialEquation: preparing differential equations for system 80.
+AMFSystemDifferentialEquation: differential equations for system 80 prepared with 4 master integrals in 19s.
+AMFSystemBoundaryOrder: determining boundary orders for system 80.
+AMFSystemBoundaryOrder: boundary orders for system 80 determined in 3s.
+AMFSystemBoundaryCondition: preparing boundary integrals for system 80.
+AMFSystemBoundaryCondition: 2 possible integration regions around eta = Infinity.
+AMFSystemBoundaryCondition: region 1 with transformation {kk1 -> Sqrt[eta]*kk1, kk2 -> Sqrt[eta]*kk2}.
+AMFSystemBoundaryCondition: region 1 finished.
+AMFSystemBoundaryCondition: region 2 with transformation {kk1 -> Sqrt[eta]*kk1, kk2 -> Sqrt[eta]*kk1 - kk2}.
+AMFSystemBoundaryCondition: region 2 finished.
+AMFSystemBoundaryCondition: boundary integrals for system 80 prepared in 24s.
+AMFSystemSetup: system 80 set up in 45s.
+------------------------------
+AMFSystemSetup: setting up system 81.
+Family -> HPT3
+Loop -> {kk2}
+Leg -> {kk1}
+Conservation -> {}
+Replacement -> {kk1^2 -> -1}
+Propagator -> {-eta + kk2^2, kk1^2 - 2*kk1*kk2 + kk2^2}
+Numeric -> {}
+AMFSystemDifferentialEquation: preparing differential equations for system 81.
+AMFSystemDifferentialEquation: differential equations for system 81 prepared with 2 master integrals in 15s.
+AMFSystemBoundaryOrder: determining boundary orders for system 81.
+AMFSystemBoundaryOrder: boundary orders for system 81 determined in 3s.
+AMFSystemBoundaryCondition: preparing boundary integrals for system 81.
+AMFSystemBoundaryCondition: 1 possible integration regions around eta = Infinity.
+AMFSystemBoundaryCondition: region 1 with transformation {kk2 -> Sqrt[eta]*kk2}.
+AMFSystemBoundaryCondition: region 1 finished.
+AMFSystemBoundaryCondition: boundary integrals for system 81 prepared in 10s.
+AMFSystemSetup: system 81 set up in 27s.
+------------------------------
+AMFSystemSetup: setting up system 82.
+Family -> HPT3
+Loop -> {}
+Leg -> {kk2}
+Conservation -> {}
+Replacement -> {kk2^2 -> -1}
+Propagator -> {}
+Numeric -> {}
+AMFSystemSetup: this is an ending system.
+AMFSystemSetup: system 82 set up in 1s.
+------------------------------
+AMFSystemSetup: setting up system 83.
+Family -> HPT3
+Loop -> {kk1, kk2}
+Leg -> {pp1, pp2, pp3, pp4, pp5, pp6}
+Conservation -> {pp6 -> -pp1 - pp2 - pp3 - pp4 - pp5}
+Replacement -> {pp1^2 -> 0, pp2^2 -> 0, pp3^2 -> 0, pp4^2 -> 0, pp5^2 -> mt2, pp1*pp2 -> s12/2, pp2*pp3 -> s23/2, pp3*pp4 -> s34/2, pp4*pp5 -> (-mt2 + s45)/2, pp1*pp3 -> (-s12 + s123 - s23)/2, pp1*pp4 -> (-s123 + s23 - s234 + s56)/2, pp2*pp4 -> (-s23 + s234 - s34)/2, pp2*pp5 -> (s16 - s234 + s34 - s345)/2, pp3*pp5 -> (-s34 + s345 - s45)/2, pp1*pp5 -> (mt2 - s16 + s234 - s56)/2}
+Propagator -> {-1 + kk1^2, -eta - mt2 + (kk2 + pp1 + pp2 + pp3 + pp4 + pp5)^2, (kk1 + kk2)^2, kk2^2, (kk1 + pp1)^2, (kk1 + pp2)^2, (kk1 + pp3)^2, (kk1 + pp4)^2, (kk1 + pp5)^2, (kk2 + pp1)^2, (kk2 + pp2)^2, (kk2 + pp3)^2, (kk2 + pp4)^2}
+Numeric -> {mt2 -> 29799, s12 -> 307008, s23 -> -56992, s34 -> 15700, s45 -> 65519, s56 -> 143406, s16 -> -52119, s123 -> 202046, s234 -> -78732, s345 -> 118857}
+AMFSystemDifferentialEquation: preparing differential equations for system 83.
+AMFSystemDifferentialEquation: differential equations for system 83 prepared with 1 master integrals in 19s.
+AMFSystemBoundaryOrder: determining boundary orders for system 83.
+AMFSystemBoundaryOrder: boundary orders for system 83 determined in 3s.
+AMFSystemBoundaryCondition: preparing boundary integrals for system 83.
+AMFSystemBoundaryCondition: 1 possible integration regions around eta = Infinity.
+AMFSystemBoundaryCondition: region 1 with transformation {kk1 -> kk1, kk2 -> Sqrt[eta]*kk2}.
+AMFSystemBoundaryCondition: region 1 finished.
+AMFSystemBoundaryCondition: boundary integrals for system 83 prepared in 12s.
+AMFSystemSetup: system 83 set up in 33s.
+------------------------------
+AMFSystemSetup: setting up system 84.
+Family -> HPT3
+Loop -> {}
+Leg -> {kk1}
+Conservation -> {}
+Replacement -> {kk1^2 -> -1}
+Propagator -> {}
+Numeric -> {}
+AMFSystemSetup: this is an ending system.
+AMFSystemSetup: system 84 set up in 1s.
+------------------------------
+AMFSystemSetup: setting up system 85.
+Family -> HPT3
+Loop -> {}
+Leg -> {kk2}
+Conservation -> {}
+Replacement -> {kk2^2 -> -1}
+Propagator -> {}
+Numeric -> {}
+AMFSystemSetup: this is an ending system.
+AMFSystemSetup: system 85 set up in 1s.
+------------------------------
+AMFSystemSetup: setting up system 86.
+Family -> HPT3
+Loop -> {kk1}
+Leg -> {kk2}
+Conservation -> {}
+Replacement -> {kk2^2 -> -1}
+Propagator -> {-eta + kk1^2, kk1^2 - 2*kk1*kk2 + kk2^2}
+Numeric -> {}
+AMFSystemDifferentialEquation: preparing differential equations for system 86.
+AMFSystemDifferentialEquation: differential equations for system 86 prepared with 2 master integrals in 15s.
+AMFSystemBoundaryOrder: determining boundary orders for system 86.
+AMFSystemBoundaryOrder: boundary orders for system 86 determined in 3s.
+AMFSystemBoundaryCondition: preparing boundary integrals for system 86.
+AMFSystemBoundaryCondition: 1 possible integration regions around eta = Infinity.
+AMFSystemBoundaryCondition: region 1 with transformation {kk1 -> Sqrt[eta]*kk1}.
+AMFSystemBoundaryCondition: region 1 finished.
+AMFSystemBoundaryCondition: boundary integrals for system 86 prepared in 10s.
+AMFSystemSetup: system 86 set up in 27s.
+------------------------------
+AMFSystemSetup: setting up system 87.
+Family -> HPT3
+Loop -> {}
+Leg -> {kk1}
+Conservation -> {}
+Replacement -> {kk1^2 -> -1}
+Propagator -> {}
+Numeric -> {}
+AMFSystemSetup: this is an ending system.
+AMFSystemSetup: system 87 set up in 1s.
+------------------------------
+AMFSystemSetup: setting up system 88.
+Family -> HPT3
+Loop -> {kk1}
+Leg -> {kk2}
+Conservation -> {}
+Replacement -> {kk2^2 -> -1}
+Propagator -> {-eta + kk1^2, kk1^2 - 2*kk1*kk2 + kk2^2}
+Numeric -> {}
+AMFSystemDifferentialEquation: preparing differential equations for system 88.
+AMFSystemDifferentialEquation: differential equations for system 88 prepared with 2 master integrals in 15s.
+AMFSystemBoundaryOrder: determining boundary orders for system 88.
+AMFSystemBoundaryOrder: boundary orders for system 88 determined in 3s.
+AMFSystemBoundaryCondition: preparing boundary integrals for system 88.
+AMFSystemBoundaryCondition: 1 possible integration regions around eta = Infinity.
+AMFSystemBoundaryCondition: region 1 with transformation {kk1 -> Sqrt[eta]*kk1}.
+AMFSystemBoundaryCondition: region 1 finished.
+AMFSystemBoundaryCondition: boundary integrals for system 88 prepared in 10s.
+AMFSystemSetup: system 88 set up in 27s.
+------------------------------
+AMFSystemSetup: setting up system 89.
+Family -> HPT3
+Loop -> {}
+Leg -> {kk1}
+Conservation -> {}
+Replacement -> {kk1^2 -> -1}
+Propagator -> {}
+Numeric -> {}
+AMFSystemSetup: this is an ending system.
+AMFSystemSetup: system 89 set up in 1s.
+------------------------------
+AMFSystemSetup: setting up system 90.
+Family -> HPT3
+Loop -> {kk1}
+Leg -> {kk2}
+Conservation -> {}
+Replacement -> {kk2^2 -> -1}
+Propagator -> {-eta + kk1^2, kk1^2 - 2*kk1*kk2 + kk2^2}
+Numeric -> {}
+AMFSystemDifferentialEquation: preparing differential equations for system 90.
+AMFSystemDifferentialEquation: differential equations for system 90 prepared with 2 master integrals in 15s.
+AMFSystemBoundaryOrder: determining boundary orders for system 90.
+AMFSystemBoundaryOrder: boundary orders for system 90 determined in 3s.
+AMFSystemBoundaryCondition: preparing boundary integrals for system 90.
+AMFSystemBoundaryCondition: 1 possible integration regions around eta = Infinity.
+AMFSystemBoundaryCondition: region 1 with transformation {kk1 -> Sqrt[eta]*kk1}.
+AMFSystemBoundaryCondition: region 1 finished.
+AMFSystemBoundaryCondition: boundary integrals for system 90 prepared in 10s.
+AMFSystemSetup: system 90 set up in 28s.
+------------------------------
+AMFSystemSetup: setting up system 91.
+Family -> HPT3
+Loop -> {}
+Leg -> {kk1}
+Conservation -> {}
+Replacement -> {kk1^2 -> -1}
+Propagator -> {}
+Numeric -> {}
+AMFSystemSetup: this is an ending system.
+AMFSystemSetup: system 91 set up in 1s.
+------------------------------
+AMFSystemSetup: setting up system 92.
+Family -> HPT3
+Loop -> {kk1}
+Leg -> {kk2}
+Conservation -> {}
+Replacement -> {kk2^2 -> -1}
+Propagator -> {-eta + kk1^2, kk1^2 - 2*kk1*kk2 + kk2^2}
+Numeric -> {}
+AMFSystemDifferentialEquation: preparing differential equations for system 92.
+AMFSystemDifferentialEquation: differential equations for system 92 prepared with 2 master integrals in 15s.
+AMFSystemBoundaryOrder: determining boundary orders for system 92.
+AMFSystemBoundaryOrder: boundary orders for system 92 determined in 3s.
+AMFSystemBoundaryCondition: preparing boundary integrals for system 92.
+AMFSystemBoundaryCondition: 1 possible integration regions around eta = Infinity.
+AMFSystemBoundaryCondition: region 1 with transformation {kk1 -> Sqrt[eta]*kk1}.
+AMFSystemBoundaryCondition: region 1 finished.
+AMFSystemBoundaryCondition: boundary integrals for system 92 prepared in 11s.
+AMFSystemSetup: system 92 set up in 28s.
+------------------------------
+AMFSystemSetup: setting up system 93.
+Family -> HPT3
+Loop -> {}
+Leg -> {kk1}
+Conservation -> {}
+Replacement -> {kk1^2 -> -1}
+Propagator -> {}
+Numeric -> {}
+AMFSystemSetup: this is an ending system.
+AMFSystemSetup: system 93 set up in 1s.
+BlackBoxAMFlowQuadratic: amflow systems constructed in 458s.
+BlackBoxAMFlowQuadratic: solving amflow systems.
+AMFSystemSolution: solving system 82.
+AMFSystemSolution: integrals of system 82 are trivial.
+AMFSystemSolution: system 82 solved in 1s.
+AMFSystemSolution: solving system 81.
+AMFSystemSolution: boundary integrals of system 81 read from subsystems {{82}}.
+AMFSystemSolution: system 81 solved in 8s.
+AMFSystemSolution: solving system 84.
+AMFSystemSolution: integrals of system 84 are trivial.
+AMFSystemSolution: system 84 solved in 1s.
+AMFSystemSolution: solving system 85.
+AMFSystemSolution: integrals of system 85 are trivial.
+AMFSystemSolution: system 85 solved in 1s.
+AMFSystemSolution: solving system 83.
+AMFSystemSolution: boundary integrals of system 83 read from subsystems {{84, 85}}.
+AMFSystemSolution: system 83 solved in 7s.
+AMFSystemSolution: solving system 80.
+AMFSystemSolution: boundary integrals of system 80 read from subsystems {{81}, {83}}.
+AMFSystemSolution: system 80 solved in 9s.
+AMFSystemSolution: solving system 87.
+AMFSystemSolution: integrals of system 87 are trivial.
+AMFSystemSolution: system 87 solved in 1s.
+AMFSystemSolution: solving system 86.
+AMFSystemSolution: boundary integrals of system 86 read from subsystems {{87}}.
+AMFSystemSolution: system 86 solved in 11s.
+AMFSystemSolution: solving system 79.
+AMFSystemSolution: boundary integrals of system 79 read from subsystems {{80}, {86}}.
+AMFSystemSolution: system 79 solved in 9s.
+AMFSystemSolution: solving system 89.
+AMFSystemSolution: integrals of system 89 are trivial.
+AMFSystemSolution: system 89 solved in 1s.
+AMFSystemSolution: solving system 88.
+AMFSystemSolution: boundary integrals of system 88 read from subsystems {{89}}.
+AMFSystemSolution: system 88 solved in 13s.
+AMFSystemSolution: solving system 78.
+AMFSystemSolution: boundary integrals of system 78 read from subsystems {{79}, {88}}.
+AMFSystemSolution: system 78 solved in 11s.
+AMFSystemSolution: solving system 91.
+AMFSystemSolution: integrals of system 91 are trivial.
+AMFSystemSolution: system 91 solved in 1s.
+AMFSystemSolution: solving system 90.
+AMFSystemSolution: boundary integrals of system 90 read from subsystems {{91}}.
+AMFSystemSolution: system 90 solved in 12s.
+AMFSystemSolution: solving system 77.
+AMFSystemSolution: boundary integrals of system 77 read from subsystems {{78}, {90}}.
+AMFSystemSolution: system 77 solved in 18s.
+AMFSystemSolution: solving system 93.
+AMFSystemSolution: integrals of system 93 are trivial.
+AMFSystemSolution: system 93 solved in 1s.
+AMFSystemSolution: solving system 92.
+AMFSystemSolution: boundary integrals of system 92 read from subsystems {{93}}.
+AMFSystemSolution: system 92 solved in 8s.
+AMFSystemSolution: solving system 76.
+AMFSystemSolution: boundary integrals of system 76 read from subsystems {{77}, {92}}.
+AMFSystemSolution: system 76 solved in 55s.
+BlackBoxAMFlowQuadratic: amflow systems solved in 153s.
+BlackBoxAMFlowQuadratic: finished in 637s.
+BlackBoxAMFlow: part 2 out of 3 done.
+BlackBoxAMFlow: computing part 3 out of 3.
+BlackBoxAMFlowQuadratic: started.
+BlackBoxAMFlowQuadratic: working directory is "/home/dschiebe/PhD_Files/TriangleHeptagon3/BoundaryConditions/cache/HPT3_amflow".
+BlackBoxAMFlowQuadratic: reducing 125 target integrals.
+BlackBoxAMFlowQuadratic: target integrals reduced to 54 master integrals in 31s.
+BlackBoxAMFlowQuadratic: constructing amflow systems.
+------------------------------
+AMFSystemSetup: setting up system 94.
+Family -> HPT3
+Loop -> {kk1, kk2}
+Leg -> {pp1, pp2, pp3, pp4, pp5, pp6}
+Conservation -> {pp6 -> -pp1 - pp2 - pp3 - pp4 - pp5}
+Replacement -> {pp1^2 -> 0, pp2^2 -> 0, pp3^2 -> 0, pp4^2 -> 0, pp5^2 -> mt2, pp1*pp2 -> s12/2, pp2*pp3 -> s23/2, pp3*pp4 -> s34/2, pp4*pp5 -> (-mt2 + s45)/2, pp1*pp3 -> (-s12 + s123 - s23)/2, pp1*pp4 -> (-s123 + s23 - s234 + s56)/2, pp2*pp4 -> (-s23 + s234 - s34)/2, pp2*pp5 -> (s16 - s234 + s34 - s345)/2, pp3*pp5 -> (-s34 + s345 - s45)/2, pp1*pp5 -> (mt2 - s16 + s234 - s56)/2}
+Propagator -> {kk1^2, (kk1 + pp1)^2, (-kk1 + kk2)^2, (kk2 + pp1)^2, -eta + (kk2 + pp1 + pp2)^2, (kk2 + pp1 + pp2 + pp3)^2, (kk2 + pp1 + pp2 + pp3 + pp4)^2, -mt2 + (kk2 + pp1 + pp2 + pp3 + pp4 + pp5)^2, kk2^2, (kk1 + pp2)^2, (kk1 + pp3)^2, (kk1 + pp4)^2, (kk1 + pp5)^2}
+Numeric -> {mt2 -> 29799, s12 -> 307008, s23 -> -56992, s34 -> 15700, s45 -> 65519, s56 -> 143406, s16 -> -52119, s123 -> 202046, s234 -> -78732, s345 -> 118857}
+AMFSystemDifferentialEquation: preparing differential equations for system 94.
+AMFSystemDifferentialEquation: differential equations for system 94 prepared with 63 master integrals in 43s.
+AMFSystemBoundaryOrder: determining boundary orders for system 94.
+AMFSystemBoundaryOrder: boundary orders for system 94 determined in 4s.
+AMFSystemBoundaryCondition: preparing boundary integrals for system 94.
+AMFSystemBoundaryCondition: 2 possible integration regions around eta = Infinity.
+AMFSystemBoundaryCondition: region 1 with transformation {kk1 -> kk1, kk2 -> kk1 - kk2}.
+AMFSystemBoundaryCondition: region 1 finished.
+AMFSystemBoundaryCondition: region 2 with transformation {kk1 -> Sqrt[eta]*kk1, kk2 -> Sqrt[eta]*kk1 - Sqrt[eta]*kk2}.
+AMFSystemBoundaryCondition: region 2 finished.
+AMFSystemBoundaryCondition: boundary integrals for system 94 prepared in 33s.
+AMFSystemSetup: system 94 set up in 79s.
+------------------------------
+AMFSystemSetup: setting up system 95.
+Family -> HPT3
+Loop -> {kk1, kk2}
+Leg -> {pp1, pp2, pp3, pp4, pp5, pp6}
+Conservation -> {pp6 -> -pp1 - pp2 - pp3 - pp4 - pp5}
+Replacement -> {pp1^2 -> 0, pp2^2 -> 0, pp3^2 -> 0, pp4^2 -> 0, pp5^2 -> mt2, pp1*pp2 -> s12/2, pp2*pp3 -> s23/2, pp3*pp4 -> s34/2, pp4*pp5 -> (-mt2 + s45)/2, pp1*pp3 -> (-s12 + s123 - s23)/2, pp1*pp4 -> (-s123 + s23 - s234 + s56)/2, pp2*pp4 -> (-s23 + s234 - s34)/2, pp2*pp5 -> (s16 - s234 + s34 - s345)/2, pp3*pp5 -> (-s34 + s345 - s45)/2, pp1*pp5 -> (mt2 - s16 + s234 - s56)/2}
+Propagator -> {kk1^2, (kk1 + pp1)^2, kk2^2, -eta + (kk1 - kk2 + pp1 + pp2 + pp3)^2, (kk1 - kk2 + pp1 + pp2 + pp3 + pp4)^2, -mt2 + (kk1 - kk2 + pp1 + pp2 + pp3 + pp4 + pp5)^2, (kk1 + kk2)^2, (kk1 + pp2)^2, (kk1 + pp3)^2, (kk1 + pp4)^2, (kk1 + pp5)^2, (kk2 + pp1)^2, (kk2 + pp2)^2}
+Numeric -> {mt2 -> 29799, s12 -> 307008, s23 -> -56992, s34 -> 15700, s45 -> 65519, s56 -> 143406, s16 -> -52119, s123 -> 202046, s234 -> -78732, s345 -> 118857}
+AMFSystemDifferentialEquation: preparing differential equations for system 95.
+AMFSystemDifferentialEquation: differential equations for system 95 prepared with 29 master integrals in 25s.
+AMFSystemBoundaryOrder: determining boundary orders for system 95.
+AMFSystemBoundaryOrder: boundary orders for system 95 determined in 4s.
+AMFSystemBoundaryCondition: preparing boundary integrals for system 95.
+AMFSystemBoundaryCondition: 2 possible integration regions around eta = Infinity.
+AMFSystemBoundaryCondition: region 1 with transformation {kk1 -> kk1, kk2 -> kk2}.
+AMFSystemBoundaryCondition: region 1 finished.
+AMFSystemBoundaryCondition: region 2 with transformation {kk1 -> Sqrt[eta]*kk1, kk2 -> Sqrt[eta]*kk2}.
+AMFSystemBoundaryCondition: region 2 finished.
+AMFSystemBoundaryCondition: boundary integrals for system 95 prepared in 30s.
+AMFSystemSetup: system 95 set up in 58s.
+------------------------------
+AMFSystemSetup: setting up system 96.
+Family -> HPT3
+Loop -> {kk1, kk2}
+Leg -> {pp1, pp2, pp3, pp4, pp5, pp6}
+Conservation -> {pp6 -> -pp1 - pp2 - pp3 - pp4 - pp5}
+Replacement -> {pp1^2 -> 0, pp2^2 -> 0, pp3^2 -> 0, pp4^2 -> 0, pp5^2 -> mt2, pp1*pp2 -> s12/2, pp2*pp3 -> s23/2, pp3*pp4 -> s34/2, pp4*pp5 -> (-mt2 + s45)/2, pp1*pp3 -> (-s12 + s123 - s23)/2, pp1*pp4 -> (-s123 + s23 - s234 + s56)/2, pp2*pp4 -> (-s23 + s234 - s34)/2, pp2*pp5 -> (s16 - s234 + s34 - s345)/2, pp3*pp5 -> (-s34 + s345 - s45)/2, pp1*pp5 -> (mt2 - s16 + s234 - s56)/2}
+Propagator -> {-eta + kk1^2, (kk1 + pp1)^2, kk2^2, (kk1 - kk2 + pp1 + pp2 + pp3 + pp4)^2, -mt2 + (kk1 - kk2 + pp1 + pp2 + pp3 + pp4 + pp5)^2, (kk1 + kk2)^2, (kk1 + pp2)^2, (kk1 + pp3)^2, (kk1 + pp4)^2, (kk1 + pp5)^2, (kk2 + pp1)^2, (kk2 + pp2)^2, (kk2 + pp3)^2}
+Numeric -> {mt2 -> 29799, s12 -> 307008, s23 -> -56992, s34 -> 15700, s45 -> 65519, s56 -> 143406, s16 -> -52119, s123 -> 202046, s234 -> -78732, s345 -> 118857}
+AMFSystemDifferentialEquation: preparing differential equations for system 96.
+AMFSystemDifferentialEquation: differential equations for system 96 prepared with 20 master integrals in 21s.
+AMFSystemBoundaryOrder: determining boundary orders for system 96.
+AMFSystemBoundaryOrder: boundary orders for system 96 determined in 4s.
+AMFSystemBoundaryCondition: preparing boundary integrals for system 96.
+AMFSystemBoundaryCondition: 3 possible integration regions around eta = Infinity.
+AMFSystemBoundaryCondition: region 1 with transformation {kk1 -> kk1, kk2 -> kk2}.
+AMFSystemBoundaryCondition: region 1 finished.
+AMFSystemBoundaryCondition: region 2 with transformation {kk1 -> Sqrt[eta]*kk1, kk2 -> Sqrt[eta]*kk2}.
+AMFSystemBoundaryCondition: region 2 finished.
+AMFSystemBoundaryCondition: region 3 with transformation {kk1 -> Sqrt[eta]*kk1, kk2 -> Sqrt[eta]*kk1 - kk2}.
+AMFSystemBoundaryCondition: region 3 finished.
+AMFSystemBoundaryCondition: boundary integrals for system 96 prepared in 43s.
+AMFSystemSetup: system 96 set up in 67s.
+------------------------------
+AMFSystemSetup: setting up system 97.
+Family -> HPT3
+Loop -> {kk1, kk2}
+Leg -> {pp1, pp2, pp3, pp4, pp5, pp6}
+Conservation -> {pp6 -> -pp1 - pp2 - pp3 - pp4 - pp5}
+Replacement -> {pp1^2 -> 0, pp2^2 -> 0, pp3^2 -> 0, pp4^2 -> 0, pp5^2 -> mt2, pp1*pp2 -> s12/2, pp2*pp3 -> s23/2, pp3*pp4 -> s34/2, pp4*pp5 -> (-mt2 + s45)/2, pp1*pp3 -> (-s12 + s123 - s23)/2, pp1*pp4 -> (-s123 + s23 - s234 + s56)/2, pp2*pp4 -> (-s23 + s234 - s34)/2, pp2*pp5 -> (s16 - s234 + s34 - s345)/2, pp3*pp5 -> (-s34 + s345 - s45)/2, pp1*pp5 -> (mt2 - s16 + s234 - s56)/2}
+Propagator -> {(kk1 + pp1)^2, kk2^2, -eta + (kk1 - kk2 + pp1 + pp2 + pp3 + pp4)^2, -mt2 + (kk1 - kk2 + pp1 + pp2 + pp3 + pp4 + pp5)^2, kk1^2, (kk1 + kk2)^2, (kk1 + pp2)^2, (kk1 + pp3)^2, (kk1 + pp4)^2, (kk1 + pp5)^2, (kk2 + pp1)^2, (kk2 + pp2)^2, (kk2 + pp3)^2}
+Numeric -> {mt2 -> 29799, s12 -> 307008, s23 -> -56992, s34 -> 15700, s45 -> 65519, s56 -> 143406, s16 -> -52119, s123 -> 202046, s234 -> -78732, s345 -> 118857}
+AMFSystemDifferentialEquation: preparing differential equations for system 97.
+AMFSystemDifferentialEquation: differential equations for system 97 prepared with 6 master integrals in 20s.
+AMFSystemBoundaryOrder: determining boundary orders for system 97.
+AMFSystemBoundaryOrder: boundary orders for system 97 determined in 3s.
+AMFSystemBoundaryCondition: preparing boundary integrals for system 97.
+AMFSystemBoundaryCondition: 2 possible integration regions around eta = Infinity.
+AMFSystemBoundaryCondition: region 1 with transformation {kk1 -> kk1, kk2 -> kk2}.
+AMFSystemBoundaryCondition: region 1 finished.
+AMFSystemBoundaryCondition: region 2 with transformation {kk1 -> Sqrt[eta]*kk1, kk2 -> Sqrt[eta]*kk2}.
+AMFSystemBoundaryCondition: region 2 finished.
+AMFSystemBoundaryCondition: boundary integrals for system 97 prepared in 29s.
+AMFSystemSetup: system 97 set up in 52s.
+------------------------------
+AMFSystemSetup: setting up system 98.
+Family -> HPT3
+Loop -> {kk1, kk2}
+Leg -> {pp1, pp2, pp3, pp4, pp5, pp6}
+Conservation -> {pp6 -> -pp1 - pp2 - pp3 - pp4 - pp5}
+Replacement -> {pp1^2 -> 0, pp2^2 -> 0, pp3^2 -> 0, pp4^2 -> 0, pp5^2 -> mt2, pp1*pp2 -> s12/2, pp2*pp3 -> s23/2, pp3*pp4 -> s34/2, pp4*pp5 -> (-mt2 + s45)/2, pp1*pp3 -> (-s12 + s123 - s23)/2, pp1*pp4 -> (-s123 + s23 - s234 + s56)/2, pp2*pp4 -> (-s23 + s234 - s34)/2, pp2*pp5 -> (s16 - s234 + s34 - s345)/2, pp3*pp5 -> (-s34 + s345 - s45)/2, pp1*pp5 -> (mt2 - s16 + s234 - s56)/2}
+Propagator -> {-eta + (kk1 + pp1)^2, kk2^2, -mt2 + (kk1 - kk2 + pp1 + pp2 + pp3 + pp4 + pp5)^2, kk1^2, (kk1 + kk2)^2, (kk1 + pp2)^2, (kk1 + pp3)^2, (kk1 + pp4)^2, (kk1 + pp5)^2, (kk2 + pp1)^2, (kk2 + pp2)^2, (kk2 + pp3)^2, (kk2 + pp4)^2}
+Numeric -> {mt2 -> 29799, s12 -> 307008, s23 -> -56992, s34 -> 15700, s45 -> 65519, s56 -> 143406, s16 -> -52119, s123 -> 202046, s234 -> -78732, s345 -> 118857}
+AMFSystemDifferentialEquation: preparing differential equations for system 98.
+AMFSystemDifferentialEquation: differential equations for system 98 prepared with 4 master integrals in 20s.
+AMFSystemBoundaryOrder: determining boundary orders for system 98.
+AMFSystemBoundaryOrder: boundary orders for system 98 determined in 3s.
+AMFSystemBoundaryCondition: preparing boundary integrals for system 98.
+AMFSystemBoundaryCondition: 2 possible integration regions around eta = Infinity.
+AMFSystemBoundaryCondition: region 1 with transformation {kk1 -> Sqrt[eta]*kk1, kk2 -> Sqrt[eta]*kk2}.
+AMFSystemBoundaryCondition: region 1 finished.
+AMFSystemBoundaryCondition: region 2 with transformation {kk1 -> Sqrt[eta]*kk1, kk2 -> Sqrt[eta]*kk1 - kk2}.
+AMFSystemBoundaryCondition: region 2 finished.
+AMFSystemBoundaryCondition: boundary integrals for system 98 prepared in 25s.
+AMFSystemSetup: system 98 set up in 47s.
+------------------------------
+AMFSystemSetup: setting up system 99.
+Family -> HPT3
+Loop -> {kk2}
+Leg -> {kk1}
+Conservation -> {}
+Replacement -> {kk1^2 -> -1}
+Propagator -> {-eta + kk2^2, kk1^2 - 2*kk1*kk2 + kk2^2}
+Numeric -> {}
+AMFSystemDifferentialEquation: preparing differential equations for system 99.
+AMFSystemDifferentialEquation: differential equations for system 99 prepared with 2 master integrals in 15s.
+AMFSystemBoundaryOrder: determining boundary orders for system 99.
+AMFSystemBoundaryOrder: boundary orders for system 99 determined in 3s.
+AMFSystemBoundaryCondition: preparing boundary integrals for system 99.
+AMFSystemBoundaryCondition: 1 possible integration regions around eta = Infinity.
+AMFSystemBoundaryCondition: region 1 with transformation {kk2 -> Sqrt[eta]*kk2}.
+AMFSystemBoundaryCondition: region 1 finished.
+AMFSystemBoundaryCondition: boundary integrals for system 99 prepared in 11s.
+AMFSystemSetup: system 99 set up in 28s.
+------------------------------
+AMFSystemSetup: setting up system 100.
+Family -> HPT3
+Loop -> {}
+Leg -> {kk2}
+Conservation -> {}
+Replacement -> {kk2^2 -> -1}
+Propagator -> {}
+Numeric -> {}
+AMFSystemSetup: this is an ending system.
+AMFSystemSetup: system 100 set up in 1s.
+------------------------------
+AMFSystemSetup: setting up system 101.
+Family -> HPT3
+Loop -> {kk1, kk2}
+Leg -> {pp1, pp2, pp3, pp4, pp5, pp6}
+Conservation -> {pp6 -> -pp1 - pp2 - pp3 - pp4 - pp5}
+Replacement -> {pp1^2 -> 0, pp2^2 -> 0, pp3^2 -> 0, pp4^2 -> 0, pp5^2 -> mt2, pp1*pp2 -> s12/2, pp2*pp3 -> s23/2, pp3*pp4 -> s34/2, pp4*pp5 -> (-mt2 + s45)/2, pp1*pp3 -> (-s12 + s123 - s23)/2, pp1*pp4 -> (-s123 + s23 - s234 + s56)/2, pp2*pp4 -> (-s23 + s234 - s34)/2, pp2*pp5 -> (s16 - s234 + s34 - s345)/2, pp3*pp5 -> (-s34 + s345 - s45)/2, pp1*pp5 -> (mt2 - s16 + s234 - s56)/2}
+Propagator -> {-1 + kk1^2, -eta - mt2 + (kk2 + pp1 + pp2 + pp3 + pp4 + pp5)^2, (kk1 + kk2)^2, kk2^2, (kk1 + pp1)^2, (kk1 + pp2)^2, (kk1 + pp3)^2, (kk1 + pp4)^2, (kk1 + pp5)^2, (kk2 + pp1)^2, (kk2 + pp2)^2, (kk2 + pp3)^2, (kk2 + pp4)^2}
+Numeric -> {mt2 -> 29799, s12 -> 307008, s23 -> -56992, s34 -> 15700, s45 -> 65519, s56 -> 143406, s16 -> -52119, s123 -> 202046, s234 -> -78732, s345 -> 118857}
+AMFSystemDifferentialEquation: preparing differential equations for system 101.
+AMFSystemDifferentialEquation: differential equations for system 101 prepared with 1 master integrals in 20s.
+AMFSystemBoundaryOrder: determining boundary orders for system 101.
+AMFSystemBoundaryOrder: boundary orders for system 101 determined in 3s.
+AMFSystemBoundaryCondition: preparing boundary integrals for system 101.
+AMFSystemBoundaryCondition: 1 possible integration regions around eta = Infinity.
+AMFSystemBoundaryCondition: region 1 with transformation {kk1 -> kk1, kk2 -> Sqrt[eta]*kk2}.
+AMFSystemBoundaryCondition: region 1 finished.
+AMFSystemBoundaryCondition: boundary integrals for system 101 prepared in 13s.
+AMFSystemSetup: system 101 set up in 34s.
+------------------------------
+AMFSystemSetup: setting up system 102.
+Family -> HPT3
+Loop -> {}
+Leg -> {kk1}
+Conservation -> {}
+Replacement -> {kk1^2 -> -1}
+Propagator -> {}
+Numeric -> {}
+AMFSystemSetup: this is an ending system.
+AMFSystemSetup: system 102 set up in 1s.
+------------------------------
+AMFSystemSetup: setting up system 103.
+Family -> HPT3
+Loop -> {}
+Leg -> {kk2}
+Conservation -> {}
+Replacement -> {kk2^2 -> -1}
+Propagator -> {}
+Numeric -> {}
+AMFSystemSetup: this is an ending system.
+AMFSystemSetup: system 103 set up in 1s.
+------------------------------
+AMFSystemSetup: setting up system 104.
+Family -> HPT3
+Loop -> {kk1}
+Leg -> {kk2}
+Conservation -> {}
+Replacement -> {kk2^2 -> -1}
+Propagator -> {-eta + kk1^2, kk1^2 - 2*kk1*kk2 + kk2^2}
+Numeric -> {}
+AMFSystemDifferentialEquation: preparing differential equations for system 104.
+AMFSystemDifferentialEquation: differential equations for system 104 prepared with 2 master integrals in 15s.
+AMFSystemBoundaryOrder: determining boundary orders for system 104.
+AMFSystemBoundaryOrder: boundary orders for system 104 determined in 3s.
+AMFSystemBoundaryCondition: preparing boundary integrals for system 104.
+AMFSystemBoundaryCondition: 1 possible integration regions around eta = Infinity.
+AMFSystemBoundaryCondition: region 1 with transformation {kk1 -> Sqrt[eta]*kk1}.
+AMFSystemBoundaryCondition: region 1 finished.
+AMFSystemBoundaryCondition: boundary integrals for system 104 prepared in 11s.
+AMFSystemSetup: system 104 set up in 28s.
+------------------------------
+AMFSystemSetup: setting up system 105.
+Family -> HPT3
+Loop -> {}
+Leg -> {kk1}
+Conservation -> {}
+Replacement -> {kk1^2 -> -1}
+Propagator -> {}
+Numeric -> {}
+AMFSystemSetup: this is an ending system.
+AMFSystemSetup: system 105 set up in 1s.
+------------------------------
+AMFSystemSetup: setting up system 106.
+Family -> HPT3
+Loop -> {kk2}
+Leg -> {kk1}
+Conservation -> {}
+Replacement -> {kk1^2 -> -1}
+Propagator -> {-eta + kk2^2, kk1^2 - 2*kk1*kk2 + kk2^2}
+Numeric -> {}
+AMFSystemDifferentialEquation: preparing differential equations for system 106.
+AMFSystemDifferentialEquation: differential equations for system 106 prepared with 2 master integrals in 15s.
+AMFSystemBoundaryOrder: determining boundary orders for system 106.
+AMFSystemBoundaryOrder: boundary orders for system 106 determined in 3s.
+AMFSystemBoundaryCondition: preparing boundary integrals for system 106.
+AMFSystemBoundaryCondition: 1 possible integration regions around eta = Infinity.
+AMFSystemBoundaryCondition: region 1 with transformation {kk2 -> Sqrt[eta]*kk2}.
+AMFSystemBoundaryCondition: region 1 finished.
+AMFSystemBoundaryCondition: boundary integrals for system 106 prepared in 11s.
+AMFSystemSetup: system 106 set up in 28s.
+------------------------------
+AMFSystemSetup: setting up system 107.
+Family -> HPT3
+Loop -> {}
+Leg -> {kk2}
+Conservation -> {}
+Replacement -> {kk2^2 -> -1}
+Propagator -> {}
+Numeric -> {}
+AMFSystemSetup: this is an ending system.
+AMFSystemSetup: system 107 set up in 1s.
+------------------------------
+AMFSystemSetup: setting up system 108.
+Family -> HPT3
+Loop -> {kk1, kk2}
+Leg -> {pp1, pp2, pp3, pp4, pp5, pp6}
+Conservation -> {pp6 -> -pp1 - pp2 - pp3 - pp4 - pp5}
+Replacement -> {pp1^2 -> 0, pp2^2 -> 0, pp3^2 -> 0, pp4^2 -> 0, pp5^2 -> mt2, pp1*pp2 -> s12/2, pp2*pp3 -> s23/2, pp3*pp4 -> s34/2, pp4*pp5 -> (-mt2 + s45)/2, pp1*pp3 -> (-s12 + s123 - s23)/2, pp1*pp4 -> (-s123 + s23 - s234 + s56)/2, pp2*pp4 -> (-s23 + s234 - s34)/2, pp2*pp5 -> (s16 - s234 + s34 - s345)/2, pp3*pp5 -> (-s34 + s345 - s45)/2, pp1*pp5 -> (mt2 - s16 + s234 - s56)/2}
+Propagator -> {-1 + kk1^2, -eta - mt2 + (kk2 + pp1 + pp2 + pp3 + pp4 + pp5)^2, (kk1 + kk2)^2, kk2^2, (kk1 + pp1)^2, (kk1 + pp2)^2, (kk1 + pp3)^2, (kk1 + pp4)^2, (kk1 + pp5)^2, (kk2 + pp1)^2, (kk2 + pp2)^2, (kk2 + pp3)^2, (kk2 + pp4)^2}
+Numeric -> {mt2 -> 29799, s12 -> 307008, s23 -> -56992, s34 -> 15700, s45 -> 65519, s56 -> 143406, s16 -> -52119, s123 -> 202046, s234 -> -78732, s345 -> 118857}
+AMFSystemDifferentialEquation: preparing differential equations for system 108.
+AMFSystemDifferentialEquation: differential equations for system 108 prepared with 1 master integrals in 20s.
+AMFSystemBoundaryOrder: determining boundary orders for system 108.
+AMFSystemBoundaryOrder: boundary orders for system 108 determined in 3s.
+AMFSystemBoundaryCondition: preparing boundary integrals for system 108.
+AMFSystemBoundaryCondition: 1 possible integration regions around eta = Infinity.
+AMFSystemBoundaryCondition: region 1 with transformation {kk1 -> kk1, kk2 -> Sqrt[eta]*kk2}.
+AMFSystemBoundaryCondition: region 1 finished.
+AMFSystemBoundaryCondition: boundary integrals for system 108 prepared in 13s.
+AMFSystemSetup: system 108 set up in 35s.
+------------------------------
+AMFSystemSetup: setting up system 109.
+Family -> HPT3
+Loop -> {}
+Leg -> {kk1}
+Conservation -> {}
+Replacement -> {kk1^2 -> -1}
+Propagator -> {}
+Numeric -> {}
+AMFSystemSetup: this is an ending system.
+AMFSystemSetup: system 109 set up in 1s.
+------------------------------
+AMFSystemSetup: setting up system 110.
+Family -> HPT3
+Loop -> {}
+Leg -> {kk2}
+Conservation -> {}
+Replacement -> {kk2^2 -> -1}
+Propagator -> {}
+Numeric -> {}
+AMFSystemSetup: this is an ending system.
+AMFSystemSetup: system 110 set up in 1s.
+------------------------------
+AMFSystemSetup: setting up system 111.
+Family -> HPT3
+Loop -> {kk1}
+Leg -> {kk2}
+Conservation -> {}
+Replacement -> {kk2^2 -> -1}
+Propagator -> {-eta + kk1^2, kk1^2 - 2*kk1*kk2 + kk2^2}
+Numeric -> {}
+AMFSystemDifferentialEquation: preparing differential equations for system 111.
+AMFSystemDifferentialEquation: differential equations for system 111 prepared with 2 master integrals in 15s.
+AMFSystemBoundaryOrder: determining boundary orders for system 111.
+AMFSystemBoundaryOrder: boundary orders for system 111 determined in 3s.
+AMFSystemBoundaryCondition: preparing boundary integrals for system 111.
+AMFSystemBoundaryCondition: 1 possible integration regions around eta = Infinity.
+AMFSystemBoundaryCondition: region 1 with transformation {kk1 -> Sqrt[eta]*kk1}.
+AMFSystemBoundaryCondition: region 1 finished.
+AMFSystemBoundaryCondition: boundary integrals for system 111 prepared in 11s.
+AMFSystemSetup: system 111 set up in 29s.
+------------------------------
+AMFSystemSetup: setting up system 112.
+Family -> HPT3
+Loop -> {}
+Leg -> {kk1}
+Conservation -> {}
+Replacement -> {kk1^2 -> -1}
+Propagator -> {}
+Numeric -> {}
+AMFSystemSetup: this is an ending system.
+AMFSystemSetup: system 112 set up in 1s.
+------------------------------
+AMFSystemSetup: setting up system 113.
+Family -> HPT3
+Loop -> {kk1}
+Leg -> {kk2}
+Conservation -> {}
+Replacement -> {kk2^2 -> -1}
+Propagator -> {-eta + kk1^2, kk1^2 - 2*kk1*kk2 + kk2^2}
+Numeric -> {}
+AMFSystemDifferentialEquation: preparing differential equations for system 113.
+AMFSystemDifferentialEquation: differential equations for system 113 prepared with 2 master integrals in 15s.
+AMFSystemBoundaryOrder: determining boundary orders for system 113.
+AMFSystemBoundaryOrder: boundary orders for system 113 determined in 3s.
+AMFSystemBoundaryCondition: preparing boundary integrals for system 113.
+AMFSystemBoundaryCondition: 1 possible integration regions around eta = Infinity.
+AMFSystemBoundaryCondition: region 1 with transformation {kk1 -> Sqrt[eta]*kk1}.
+AMFSystemBoundaryCondition: region 1 finished.
+AMFSystemBoundaryCondition: boundary integrals for system 113 prepared in 11s.
+AMFSystemSetup: system 113 set up in 29s.
+------------------------------
+AMFSystemSetup: setting up system 114.
+Family -> HPT3
+Loop -> {}
+Leg -> {kk1}
+Conservation -> {}
+Replacement -> {kk1^2 -> -1}
+Propagator -> {}
+Numeric -> {}
+AMFSystemSetup: this is an ending system.
+AMFSystemSetup: system 114 set up in 1s.
+BlackBoxAMFlowQuadratic: amflow systems constructed in 512s.
+BlackBoxAMFlowQuadratic: solving amflow systems.
+AMFSystemSolution: solving system 100.
+AMFSystemSolution: integrals of system 100 are trivial.
+AMFSystemSolution: system 100 solved in 1s.
+AMFSystemSolution: solving system 99.
+AMFSystemSolution: boundary integrals of system 99 read from subsystems {{100}}.
+AMFSystemSolution: system 99 solved in 7s.
+AMFSystemSolution: solving system 102.
+AMFSystemSolution: integrals of system 102 are trivial.
+AMFSystemSolution: system 102 solved in 1s.
+AMFSystemSolution: solving system 103.
+AMFSystemSolution: integrals of system 103 are trivial.
+AMFSystemSolution: system 103 solved in 1s.
+AMFSystemSolution: solving system 101.
+AMFSystemSolution: boundary integrals of system 101 read from subsystems {{102, 103}}.
+AMFSystemSolution: system 101 solved in 8s.
+AMFSystemSolution: solving system 98.
+AMFSystemSolution: boundary integrals of system 98 read from subsystems {{99}, {101}}.
+AMFSystemSolution: system 98 solved in 12s.
+AMFSystemSolution: solving system 105.
+AMFSystemSolution: integrals of system 105 are trivial.
+AMFSystemSolution: system 105 solved in 1s.
+AMFSystemSolution: solving system 104.
+AMFSystemSolution: boundary integrals of system 104 read from subsystems {{105}}.
+AMFSystemSolution: system 104 solved in 8s.
+AMFSystemSolution: solving system 97.
+AMFSystemSolution: boundary integrals of system 97 read from subsystems {{98}, {104}}.
+AMFSystemSolution: system 97 solved in 14s.
+AMFSystemSolution: solving system 107.
+AMFSystemSolution: integrals of system 107 are trivial.
+AMFSystemSolution: system 107 solved in 1s.
+AMFSystemSolution: solving system 106.
+AMFSystemSolution: boundary integrals of system 106 read from subsystems {{107}}.
+AMFSystemSolution: system 106 solved in 12s.
+AMFSystemSolution: solving system 109.
+AMFSystemSolution: integrals of system 109 are trivial.
+AMFSystemSolution: system 109 solved in 1s.
+AMFSystemSolution: solving system 110.
+AMFSystemSolution: integrals of system 110 are trivial.
+AMFSystemSolution: system 110 solved in 1s.
+AMFSystemSolution: solving system 108.
+AMFSystemSolution: boundary integrals of system 108 read from subsystems {{109, 110}}.
+AMFSystemSolution: system 108 solved in 11s.
+AMFSystemSolution: solving system 96.
+AMFSystemSolution: boundary integrals of system 96 read from subsystems {{97}, {106}, {108}}.
+AMFSystemSolution: system 96 solved in 20s.
+AMFSystemSolution: solving system 112.
+AMFSystemSolution: integrals of system 112 are trivial.
+AMFSystemSolution: system 112 solved in 1s.
+AMFSystemSolution: solving system 111.
+AMFSystemSolution: boundary integrals of system 111 read from subsystems {{112}}.
+AMFSystemSolution: system 111 solved in 11s.
+AMFSystemSolution: solving system 95.
+AMFSystemSolution: boundary integrals of system 95 read from subsystems {{96}, {111}}.
+AMFSystemSolution: system 95 solved in 28s.
+AMFSystemSolution: solving system 114.
+AMFSystemSolution: integrals of system 114 are trivial.
+AMFSystemSolution: system 114 solved in 1s.
+AMFSystemSolution: solving system 113.
+AMFSystemSolution: boundary integrals of system 113 read from subsystems {{114}}.
+AMFSystemSolution: system 113 solved in 7s.
+AMFSystemSolution: solving system 94.
+AMFSystemSolution: boundary integrals of system 94 read from subsystems {{95}, {113}}.
+AMFSystemSolution: system 94 solved in 66s.
+BlackBoxAMFlowQuadratic: amflow systems solved in 198s.
+BlackBoxAMFlowQuadratic: finished in 741s.
+BlackBoxAMFlow: part 3 out of 3 done.
+BlackBoxAMFlow: finished in 2953s.
+SolveIntegrals: finished in 2968s.
+DONE
