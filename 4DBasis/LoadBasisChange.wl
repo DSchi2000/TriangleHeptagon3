@@ -112,6 +112,9 @@ Get[NotebookDirectory[]<>"kinematicRulesTH3S56.txt"]
 cvals=Table[M1=M;M1[[All,i]]=b;Together[Det[M1]/Det[M]],{i,1,4}]
 
 
+
+
+
 tpointNewPara2=kinematicRulesTH3S56[[All,2]]//Variables
 tpointNewPara=Thread[Rule[tpointNewPara2,RandomInteger[$P,9]]]
 oldpoint=SortBy[Join[tpointNewPara[[4;;]],Expand[kinematicRulesTH3S56[[8;;11]]/.tpointNewPara,Modulus->$P]],First]

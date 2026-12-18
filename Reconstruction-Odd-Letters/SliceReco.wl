@@ -112,6 +112,9 @@ tpoint=PhaseSpacePoints[[1,;;-2]]
 ChangeAuxVarInDe[s16,s12,DIsij,tpoint]
 
 
+SliceTpoint
+
+
 (* ::Section:: *)
 (*Reconstruction*)
 
@@ -157,6 +160,9 @@ Return[SymFactor];
 ]
 
 
+OddPos;
+
+
 (* ::Subsection:: *)
 (*Reco*)
 
@@ -194,6 +200,9 @@ ExtraFacFromBasis=Gram2L;
 ExtraFacFromBasisN=Expand[ExtraFacFromBasis/.PhaseSpacePoints,Modulus->$P];
 
 
+OddPos;
+
+
 sqrt1=rootVector[[pos1]]
 sqrt2=rootVector[[pos2]]
 pos=GetLinPos[pos1,pos2,95];
@@ -204,13 +213,23 @@ FitVals=Join[Table[LinearTerm[var][[All,1,pos]],{var,diffInvariants}]];
 Fitvec=FitVals[[1]];
 (*Fitvec=Expand[Fitvec-diff,Modulus->$P];*)
 (*Integrands=Table[Integrand=Expand[UniVarReconstructFUNCS[Expand[Fitvec/(ExtraFacFromBasisN*sqrt2N/sqrt1N),Modulus->$P],PhaseSpacePoints,tvar,40,40,{},1,1],Modulus->$P];Factor[Integrand[[1]],Modulus->$P],{varpos,1,10}]*)
-Integrands=Table[Integrand=Expand[UniVarReconstructFUNCS[Expand[FitVals[[varpos]]/(ExtraFacFromBasisN*sqrt2N/sqrt1N),Modulus->$P],PhaseSpacePoints,tvar,40,40,{},1,1],Modulus->$P];Factor[Integrand[[1]],Modulus->$P],{varpos,1,10}]
+Integrands=Table[Integrand=Expand[UniVarReconstructFUNCS[Expand[FitVals[[varpos]]/(sqrt2N/sqrt1N),Modulus->$P],PhaseSpacePoints,tvar,40,40,{},1,1],Modulus->$P];Factor[Integrand[[1]],Modulus->$P],{varpos,1,10}]
 NewIntDt=Factor[Expand[Integrands . bvec[[All,2]],Modulus->$P],Modulus->$P](root[sqrt2]/root[sqrt1])
-NewIntDt=Factor[NewIntDt/.root[GramC]:>(1/root[GramA])/.root[1]->1/.SliceTpoint/.root[x_]:>root[Factor[x,Modulus->$P]],Modulus->$P]
+NewIntDt=Factor[NewIntDt/.root[1]->1/.SliceTpoint/.root[x_]:>root[Factor[x,Modulus->$P]],Modulus->$P]
 Expand[Integrands[[1]],Modulus->$P]
 
 
 
+
+
+Expand[Integrands[[5]],Modulus->$P]
+
+
+diffInvariants[[5]]
+
+
+sqrt1//Variables
+sqrt2//Variables
 
 
 IntegrandNR=Factor[Expand[Integrands[[1]],Modulus->$P],Modulus->$P]
@@ -264,7 +283,8 @@ Dlog=Dlog/.Log[x_]:>Log[Factor[x/(x-2(x/.{root[y_]:>0})),Modulus->$P]]
 
 LogArg=First[Cases[{Dlog},_Log,Infinity]]/.Log[x_]:>x;
 TestN=Collect[Numerator[LogArg],_root,Factor,Modulus->$P]
-TestD=TestN/.root[x_]root[y_]:>-root[x]root[y];
+TestD=TestN/.{root[x_]root[y_]:>-root[x]root[y],root[x_]:>-root[x]};
+
 OddLetterFactored=Factor[Expand[TestN*TestD,Modulus->$P]/.root[x_]^2:>x,Modulus->$P]
 
 
@@ -367,7 +387,18 @@ FactorsOdd=Times@@Map[CheckLetterFactor[Test,#]&,Range[Length[EvenLetterCandidat
 FactorsOdd=Times@@Map[CheckLetterFactor[Test2,#]&,Range[Length[EvenLetterCandidates]]]
 FactorsOdd=Times@@Map[CheckLetterFactor[OddLetterFactored,#]&,Range[Length[EvenLetterCandidates]]]
 
-Factor[OddLetterFactored/FactorsOdd/.Fac[n_]:>ELSclice[[n]],Modulus->$P]
+Expand[Factor[OddLetterFactored/FactorsOdd/.Fac[n_]:>ELSclice[[n]],Modulus->$P],Modulus->$P]//RationalReconstruct
+
+
+Factor[FactorsOdd/.Fac[n_]:>EvenLetterCandidates[[n]]/.SliceTpoint,Modulus->$P]
+OddLetterFactored
+
+
+Expand[956555319/774334904,Modulus->$P]//RationalReconstruct
+
+
+
+
 
 
 SolveFactorPowers[Test,ELSclice]
@@ -402,7 +433,7 @@ EvenLetterCandidates[[10]]
 r=sqrt1*sqrt2
 
 
-b=Fac[6]/.Fac[n_]:>EvenLetterCandidates[[n]]
+b=Fac[15]/.Fac[n_]:>EvenLetterCandidates[[n]]
 Factor[FactorsOdd/.Fac[n_]:>EvenLetterCandidates[[n]]]
 
 sol=Solve[Discriminant[k Factor[FactorsOdd/.Fac[n_]:>EvenLetterCandidates[[n]]]+b^2 *r,s12]==0,k];
@@ -411,7 +442,7 @@ sol=Flatten[Select[sol, FreeQ[k /. #, _Symbol] &]]
 a=root[Factor[k Factor[FactorsOdd/.Fac[n_]:>EvenLetterCandidates[[n]]]+b^2 *r/.sol]]
 a=a/.root[x_^2]:>x
 LetterTest=(a+b root[r])/(a-b root[r])
-Expand[Factor[D[3 Log[LetterTest],s12]/.Derivative[1][root][x_]:>root[x]/(2x)]/.PhaseSpacePoints[[1]]/.root[x_]:>PowerMod[x,1/2,$P],Modulus->$P]
+Expand[Factor[D[-1/2 Log[LetterTest],s12]/.Derivative[1][root][x_]:>root[x]/(2x)]/.PhaseSpacePoints[[1]]/.root[x_]:>PowerMod[x,1/2,$P],Modulus->$P]
 FitVals[[2,1]]
 
 
@@ -429,6 +460,12 @@ Factor[RecoFac/.SliceTpoint,Modulus->$P]
 
 
 =
+
+
+
+
+
+
 
 
 

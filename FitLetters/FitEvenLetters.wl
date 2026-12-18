@@ -301,3 +301,6 @@ DLogFits[[All,2]]=DLogFits[[All,2,;;-2]]
 
 
 DLogFits[[1]]
+
+
+Export["/home/dschiebe/Documents/PhD-Files/TriangleHeptagon3/FitLetters/FinishedDLogFitsEven.txt",DLogFits]

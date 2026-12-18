@@ -85,11 +85,12 @@ OddPos=Complement[Position[DeFoldMat,1],EvenPos];*)
 OddPos=PrevReco[[DeleteDuplicates[Position[PrevReco,$Failed][[All,1]]]]][[All,1]]*)
 
 
-(* ::Section::Closed:: *)
+(* ::Section:: *)
 (*Variable Shift Tech*)
 
 
-(*G6=Get[HomeDir<>"/SetUp/SixPointGram.txt"];
+G6=Get[HomeDir<>"/SetUp/SixPointGram.txt"];
+(*
 ChangeAuxVarInDe[varOld_,varNew_,DIsij_,tpoint_]:=Module[{newaux,oldaux,newcoefs,ChangeVarpos,DIsijSUB,newcoefsSUB,posA,posB,EqnConst},
 EqnConst=Sum[(Expand[D[G6,var]/.tpoint,Modulus->$P]) ds[var],{var,diffInvariants}];
 
@@ -179,7 +180,7 @@ sqrt1N=PowerMod[sqrt1/.PhaseSpacePointsCUT,1/2,$P];
 sqrt2N=PowerMod[sqrt2/.PhaseSpacePointsCUT,1/2,$P];
 Int=UniVarReconstructFUNCS[Expand[Fitvec/(ExtraFacFromRecoN*ExtraFacFromBasisN*sqrt2N/sqrt1N),Modulus->$P],PhaseSpacePointsCUT,mt2,5,5,{s16},1+fn[1],1+fn[1]]/.fn[1]:>s16;
 Integrand=Int[[1]]*ExtraFacFromReco*root[sqrt2]*root[GramA]/.PhaseSpacePointsCUT[[1,{2,3,5,6,7,8,9,10}]]/.root[x_]:>root[Expand[x,Modulus->$P]]/.root[1]:>1;
-
+Integrand//Echo;
 roots=DeleteDuplicates[Cases[Integrand,_root,Infinity]];
 rootrepls=Thread[Rule[roots,Map[rt[#]&,Range[Length[roots]]]]];
 qring=Expand[Table[rt[i]^2-(roots[[i]]/.root[x_]:>x),{i,Range[Length[roots]]}],Modulus->$P];
@@ -192,15 +193,18 @@ Dlog=TragerLogSubtractionNumeric[Integrand/.rootrepls,mt2,rtvars,qring,Modulus->
 Dlog=Dlog/.invrootrepls,{UVARPTPOS,1,14}]//EchoTiming;
 
 
+DLogsSamples[[1]]
+
+
 (* ::Section:: *)
 (*Samples*)
 
 
-Export[CurrentDir<>"IntSamples/DLogSamplesUVAR-93-75.txt",DLogsSamples]
+Export[CurrentDir<>"IntSamples/DLogSamplesUVAR-93-75-2.txt",DLogsSamples]
 
 
 
-DLogsSamples=ReadList[CurrentDir<>"IntSamples/DLogSamplesUVAR-93-75.txt"];
+DLogsSamples=ReadList[CurrentDir<>"IntSamples/DLogSamplesUVAR-93-75-2.txt"];
 
 
 
@@ -225,8 +229,12 @@ PhaseSpacePointsCut = MapThread[Join[#1, {#2}] &, {PhaseSpacePointsCut, tvarlist
 
 
 
+PhaseSpacePointsCut//Length
+FitVals//Length
+
+
 Fitvec=FitVals[[All,6]]
-LetterArgs=Table[UniVarReconstructFUNCS[FitVals[[All,i]],PhaseSpacePointsCut,tvar,6,2,{},1,1][[1]],{i,1,6}]
+LetterArgs=Table[UniVarReconstructFUNCS[FitVals[[;;14,i]],PhaseSpacePointsCut,tvar,6,2,{},1,1][[1]],{i,1,6}]
 
 
 FrobeniusSolve[ConstantArray[1,8],4]//Length
